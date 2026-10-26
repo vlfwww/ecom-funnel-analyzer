@@ -20,7 +20,15 @@ import { HomeView } from "./features/home/HomeView";
 import { UsersView } from "./features/users/UsersView";
 import { AdminProductsView } from "./features/products/AdminProductsView";
 import { OrdersView } from "./features/orders/OrdersView";
-import { apiFetch, refreshSession, setAccessToken } from "./shared/api";
+import { SettingsView } from "./features/settings/SettingsView";
+import { AdminAssistantView } from "./features/assistant/AdminAssistantView";
+import { PageSkeleton } from "./shared/components/PageSkeleton";
+import {
+  API_URL,
+  apiFetch,
+  refreshSession,
+  setAccessToken,
+} from "./shared/api";
 
 interface FunnelRow {
   step_name: string;
@@ -44,6 +52,32 @@ const getSessionUuid = (): string => {
 
 const sessionUuid = getSessionUuid();
 
+const getSavedCart = (): Product[] => {
+  try {
+    const savedCart = localStorage.getItem("cart");
+    if (!savedCart) return [];
+    const parsedCart: unknown = JSON.parse(savedCart);
+    if (!Array.isArray(parsedCart)) return [];
+    return parsedCart.filter(
+      (item): item is Product =>
+        item !== null &&
+        typeof item === "object" &&
+        ("id" in item && (typeof item.id === "string" || typeof item.id === "number")) &&
+        "name" in item &&
+        typeof item.name === "string" &&
+        "price" in item &&
+        (typeof item.price === "string" || typeof item.price === "number") &&
+        "image_url" in item &&
+        typeof item.image_url === "string" &&
+        "category" in item &&
+        typeof item.category === "string",
+    );
+  } catch (error) {
+    console.error("Saved cart could not be loaded:", error);
+    return [];
+  }
+};
+
 interface AccessRouteProps {
   user: User | null;
   loading: boolean;
@@ -61,17 +95,7 @@ const AccessRoute = ({
 }: AccessRouteProps) => {
   const location = useLocation();
   if (loading) {
-    return (
-      <div className="mx-auto my-auto flex min-h-40 w-full max-w-md items-center justify-center rounded-3xl border border-slate-200 bg-white p-8 shadow-sm">
-        <span
-          className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-sky-600 border-t-transparent"
-          aria-hidden="true"
-        />
-        <span className="text-sm font-medium text-slate-600">
-          Проверка сессии
-        </span>
-      </div>
-    );
+    return <PageSkeleton rows={2} />;
   }
   if (!user) {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
@@ -118,12 +142,50 @@ function AppContent() {
   const [productsLoading, setProductsLoading] = useState(true);
   const [products, setProducts] = useState<Product[]>([]);
   const [productsError, setProductsError] = useState("");
-  const [cart, setCart] = useState<Product[]>([]);
+  const [cart, setCart] = useState<Product[]>(getSavedCart);
   const [analyticsData, setAnalyticsData] = useState<FunnelRow[]>([]);
+  const [darkMode, setDarkMode] = useState(
+    () => localStorage.getItem("dark_mode") === "true",
+  );
+  const [notification, setNotification] = useState("");
 
   const stepStartTime = useRef<number | null>(null);
   const navigate = useNavigate();
   const location = useLocation();
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    localStorage.setItem("dark_mode", String(darkMode));
+  }, [darkMode]);
+
+  useEffect(() => {
+    if (!notification) return;
+    const timeout = window.setTimeout(() => setNotification(""), 4000);
+    return () => window.clearTimeout(timeout);
+  }, [notification]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem("cart", JSON.stringify(cart));
+    } catch (error) {
+      console.error("Cart could not be saved:", error);
+    }
+  }, [cart]);
+
+  useEffect(() => {
+    if (user?.role !== "client") return;
+    const script = document.createElement("script");
+    script.id = "ecom-funnel-tracker";
+    script.src = "/ecom-tracker.js";
+    script.async = true;
+    script.dataset.endpoint = `${API_URL}/api/telemetry`;
+    script.dataset.sessionUuid = sessionUuid;
+    document.head.appendChild(script);
+
+    return () => {
+      script.remove();
+    };
+  }, [user]);
 
   const trackStep = useCallback(
     async (stepName: string, eventType: string = "view") => {
@@ -240,7 +302,14 @@ function AppContent() {
     address: string;
   }) => {
     void trackStep("checkout_payment", "complete");
-    const totalAmount = cart.reduce((sum, item) => sum + Number(item.price), 0);
+    const items = [...cart.reduce((quantities, item) => {
+      const productId = String(item.id);
+      quantities.set(productId, (quantities.get(productId) ?? 0) + 1);
+      return quantities;
+    }, new Map<string, number>())].map(([productId, quantity]) => ({
+      productId,
+      quantity,
+    }));
 
     try {
       const response = await apiFetch("/api/order", {
@@ -248,10 +317,10 @@ function AppContent() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           sessionUuid,
-          totalAmount,
           customerName: formData.name,
           phone: formData.phone,
           address: formData.address,
+          items,
         }),
       });
       if (!response.ok) {
@@ -276,6 +345,8 @@ function AppContent() {
       users: "/users",
       products: "/admin/products",
       orders: "/admin/orders",
+      settings: "/settings",
+      assistant: "/admin/assistant",
     };
     navigate(paths[view] ?? "/");
   };
@@ -298,7 +369,7 @@ function AppContent() {
   const addToCart = (product: Product) => {
     setCart((currentCart) => [...currentCart, product]);
     void trackStep("cart", "click");
-    window.alert("Товар добавлен в корзину!");
+    setNotification("Товар добавлен в корзину.");
   };
 
   return (
@@ -309,6 +380,14 @@ function AppContent() {
         onNavigate={handleNavigate}
         onLogout={logout}
       />
+      {notification && (
+        <div
+          role="status"
+          className="fixed right-3 top-20 z-[60] max-w-[calc(100vw-1.5rem)] rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-lg sm:right-6"
+        >
+          {notification}
+        </div>
+      )}
 
       <main className="flex min-w-0 flex-1 flex-col items-center justify-center">
         <div className="mx-auto flex min-w-0 w-full max-w-7xl flex-1 flex-col items-center justify-center">
@@ -321,11 +400,16 @@ function AppContent() {
                   <Navigate to="/catalog" replace />
                 ) : (
                   <AuthModal
-                    onLoginSuccess={(userData) => {
+                    onLoginSuccess={(userData, registered) => {
                       setProductsLoading(true);
                       setUser(userData);
-                      navigate("/catalog", { replace: true });
-                    }}
+                    setNotification(
+                      registered
+                        ? "Аккаунт создан. Добро пожаловать!"
+                        : "Вы успешно вошли в аккаунт.",
+                    );
+                    navigate("/catalog", { replace: true });
+                  }}
                   />
                 )
               }
@@ -335,9 +419,7 @@ function AppContent() {
               element={
                 <AccessRoute user={user} loading={sessionLoading}>
                   {productsLoading ? (
-                    <div className="mx-auto my-auto rounded-3xl border border-slate-200 bg-white px-8 py-12 text-center text-slate-500 shadow-sm">
-                      Загружаем каталог...
-                    </div>
+                    <PageSkeleton rows={6} />
                   ) : productsError ? (
                     <p
                       role="alert"
@@ -361,9 +443,7 @@ function AppContent() {
               element={
                 <AccessRoute user={user} loading={sessionLoading}>
                   {productsLoading ? (
-                    <div className="mx-auto my-auto rounded-3xl border border-slate-200 bg-white px-8 py-12 text-center text-slate-500 shadow-sm">
-                      Загружаем товар...
-                    </div>
+                    <PageSkeleton rows={1} />
                   ) : (
                     <ProductRoute
                       products={products}
@@ -414,9 +494,9 @@ function AppContent() {
                     </p>
                     <button
                       className="rounded-xl bg-sky-600 px-6 py-2.5 font-semibold text-white transition hover:bg-sky-700"
-                      onClick={() => navigate("/catalog")}
+                      onClick={() => navigate("/orders")}
                     >
-                      Вернуться в каталог
+                      Отследить заказ
                     </button>
                   </section>
                 </AccessRoute>
@@ -467,6 +547,30 @@ function AppContent() {
                   roles={["admin"]}
                 >
                   <OrdersView />
+                </AccessRoute>
+              }
+            />
+            <Route
+              path="/orders"
+              element={
+                <AccessRoute user={user} loading={sessionLoading} roles={["client"]}>
+                  <OrdersView personal />
+                </AccessRoute>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <AccessRoute user={user} loading={sessionLoading}>
+                  <SettingsView darkMode={darkMode} onDarkModeChange={setDarkMode} />
+                </AccessRoute>
+              }
+            />
+            <Route
+              path="/admin/assistant"
+              element={
+                <AccessRoute user={user} loading={sessionLoading} roles={["admin"]}>
+                  <AdminAssistantView />
                 </AccessRoute>
               }
             />

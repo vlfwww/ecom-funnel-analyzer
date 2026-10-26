@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { apiFetch } from "../../shared/api";
+import { PageSkeleton } from "../../shared/components/PageSkeleton";
 import type { Product } from "../catalog/CatalogView";
 
 interface ProductForm {
@@ -256,7 +257,7 @@ export const AdminProductsView = () => {
 
       <h2 className="mb-3 text-lg font-semibold text-slate-900">Товары</h2>
       {loading ? (
-        <p className="py-8 text-center text-slate-500">Загрузка товаров...</p>
+        <PageSkeleton rows={3} />
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[42rem] text-left text-sm">

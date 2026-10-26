@@ -103,6 +103,47 @@ const registerUser = async (req, res) => {
   }
 };
 
+const changePassword = async (req, res) => {
+  const { currentPassword, newPassword } = req.body ?? {};
+  if (
+    typeof currentPassword !== "string" ||
+    typeof newPassword !== "string" ||
+    newPassword.length < 8 ||
+    Buffer.byteLength(newPassword, "utf8") > 72
+  ) {
+    return res.status(400).json({
+      success: false,
+      message: "Новый пароль должен содержать не менее 8 символов (до 72 байт)",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      "SELECT password FROM users WHERE id = $1",
+      [req.user.sub],
+    );
+    const user = result.rows[0];
+    if (!user || !(await bcrypt.compare(currentPassword, user.password))) {
+      return res.status(401).json({
+        success: false,
+        message: "Текущий пароль указан неверно",
+      });
+    }
+    const passwordHash = await bcrypt.hash(newPassword, 12);
+    await pool.query("UPDATE users SET password = $1 WHERE id = $2", [
+      passwordHash,
+      req.user.sub,
+    ]);
+    return res.json({ success: true, message: "Пароль успешно изменён" });
+  } catch (err) {
+    console.error("Password change failed:", err);
+    return res.status(500).json({
+      success: false,
+      message: "Не удалось изменить пароль",
+    });
+  }
+};
+
 const loginUser = async (req, res) => {
   const body =
     req.body && typeof req.body === "object" ? req.body : {};
@@ -240,6 +281,7 @@ const logoutUser = async (req, res) => {
 
 module.exports = {
   loginUser,
+  changePassword,
   logoutUser,
   refreshAccessToken,
   registerUser,

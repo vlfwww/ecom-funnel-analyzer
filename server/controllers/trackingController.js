@@ -4,13 +4,17 @@ const trackStep = async (req, res) => {
   const { sessionUuid, stepName, eventType, timeSpent, userAgent } = req.body;
   try {
     await pool.query(
-      `INSERT INTO tracking_sessions (session_uuid, user_agent) 
-       VALUES ($1, $2) ON CONFLICT (session_uuid) DO NOTHING`,
+      `INSERT INTO sessions (session_uuid, user_agent)
+       VALUES ($1, $2)
+       ON CONFLICT (session_uuid) DO UPDATE
+       SET user_agent = COALESCE(EXCLUDED.user_agent, sessions.user_agent),
+           last_seen_at = NOW()`,
       [sessionUuid, userAgent || req.headers["user-agent"]],
     );
 
     await pool.query(
-      `INSERT INTO funnel_events (session_uuid, step_name, event_type, time_spent_seconds) 
+      `INSERT INTO analytics_events
+         (session_uuid, step_name, event_type, time_spent_seconds)
        VALUES ($1, $2, $3, $4)`,
       [sessionUuid, stepName, eventType, timeSpent || 0],
     );
@@ -28,7 +32,7 @@ const getFunnelAnalytics = async (req, res) => {
       SELECT 
         step_name,
         COUNT(DISTINCT session_uuid) as unique_users
-      FROM funnel_events
+      FROM analytics_events
       GROUP BY step_name
       ORDER BY 
         CASE step_name

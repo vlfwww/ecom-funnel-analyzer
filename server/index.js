@@ -9,7 +9,9 @@ const app = express();
 const allowedOrigins = new Set([
   "http://localhost:5173",
   "http://127.0.0.1:5173",
-  process.env.CLIENT_ORIGIN,
+  ...(process.env.CLIENT_ORIGIN ?? "")
+    .split(",")
+    .map((origin) => origin.trim()),
 ].filter(Boolean));
 
 app.use(
@@ -23,7 +25,7 @@ app.use(
     credentials: true,
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 app.use("/api", apiRoutes);
 

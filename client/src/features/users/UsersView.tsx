@@ -1,5 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { apiFetch } from "../../shared/api";
+import { PageSkeleton } from "../../shared/components/PageSkeleton";
 
 interface UserRecord {
   id: number | string;
@@ -11,6 +12,10 @@ interface UserRecord {
 export const UsersView = () => {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [role, setRole] = useState("all");
+  const [sortDescending, setSortDescending] = useState(true);
 
   useEffect(() => {
     let isMounted = true;
@@ -34,11 +39,29 @@ export const UsersView = () => {
               : "Не удалось загрузить список пользователей.",
           );
         }
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
       });
     return () => {
       isMounted = false;
     };
   }, []);
+
+  const visibleUsers = useMemo(() => {
+    const query = search.trim().toLocaleLowerCase("ru");
+    return users
+      .filter(
+        (user) =>
+          (!query || user.email.toLocaleLowerCase("ru").includes(query)) &&
+          (role === "all" || user.role === role),
+      )
+      .sort((first, second) =>
+        sortDescending
+          ? new Date(second.created_at).getTime() - new Date(first.created_at).getTime()
+          : new Date(first.created_at).getTime() - new Date(second.created_at).getTime(),
+      );
+  }, [role, search, sortDescending, users]);
 
   return (
     <section className="mx-auto my-auto w-full max-w-5xl rounded-3xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
@@ -52,7 +75,38 @@ export const UsersView = () => {
         <p role="alert" className="rounded-xl bg-red-50 p-4 text-red-700">
           {error}
         </p>
+      ) : loading ? (
+        <PageSkeleton rows={3} />
       ) : (
+        <>
+        <div className="mb-5 grid gap-3 sm:grid-cols-3">
+          <input
+            type="search"
+            aria-label="Поиск пользователей"
+            placeholder="Поиск по email"
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+          />
+          <select
+            aria-label="Фильтр пользователей по роли"
+            value={role}
+            onChange={(event) => setRole(event.target.value)}
+            className="min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm"
+          >
+            <option value="all">Все роли</option>
+            <option value="client">Покупатели</option>
+            <option value="analyst">Аналитики</option>
+            <option value="admin">Администраторы</option>
+          </select>
+          <button
+            type="button"
+            onClick={() => setSortDescending((current) => !current)}
+            className="rounded-xl border border-slate-200 px-3 py-2.5 text-left text-sm text-slate-700"
+          >
+            Дата регистрации {sortDescending ? "↓" : "↑"}
+          </button>
+        </div>
         <div className="overflow-x-auto">
           <table className="mx-auto w-full min-w-xl text-left text-sm">
             <thead className="border-b border-slate-200 bg-slate-50 text-slate-500">
@@ -63,7 +117,7 @@ export const UsersView = () => {
               </tr>
             </thead>
             <tbody>
-              {users.map((user) => (
+              {visibleUsers.map((user) => (
                 <tr key={user.id} className="border-b border-slate-100">
                   <td className="px-4 py-3 font-medium text-slate-800">
                     {user.email}
@@ -76,19 +130,20 @@ export const UsersView = () => {
                   </td>
                 </tr>
               ))}
-              {users.length === 0 && (
+              {visibleUsers.length === 0 && (
                 <tr>
                   <td
                     colSpan={3}
                     className="px-4 py-8 text-center text-slate-500"
                   >
-                    Пользователей пока нет.
+                    {users.length ? "Пользователи не найдены." : "Пользователей пока нет."}
                   </td>
                 </tr>
               )}
             </tbody>
           </table>
         </div>
+        </>
       )}
     </section>
   );

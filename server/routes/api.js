@@ -10,6 +10,7 @@ const {
 const { getUsers } = require("../controllers/userController");
 const {
   loginUser,
+  changePassword,
   logoutUser,
   refreshAccessToken,
   registerUser,
@@ -19,7 +20,17 @@ const {
   trackStep,
   getFunnelAnalytics,
 } = require("../controllers/trackingController");
-const { createOrder, getOrders } = require("../controllers/orderController");
+const {
+  createOrder,
+  getOrders,
+  updateOrderStatus,
+} = require("../controllers/orderController");
+const { acceptTelemetry } = require("../controllers/telemetryController");
+const {
+  getSessions,
+  getSessionEvents,
+} = require("../controllers/sessionAnalyticsController");
+const { askAssistant } = require("../controllers/assistantController");
 
 router.get("/products", requireAuth, getProducts);
 router.post("/products", requireAuth, requireRole("admin"), createProduct);
@@ -35,14 +46,41 @@ router.post("/auth/register", registerUser);
 router.post("/auth/login", loginUser);
 router.post("/auth/refresh", refreshAccessToken);
 router.post("/auth/logout", logoutUser);
+router.post("/auth/change-password", requireAuth, changePassword);
 router.post("/track", trackStep);
+router.post("/telemetry", acceptTelemetry);
 router.get(
   "/analytics/funnel",
   requireAuth,
   requireRole("admin", "analyst"),
   getFunnelAnalytics,
 );
+router.get(
+  "/analytics/sessions",
+  requireAuth,
+  requireRole("admin", "analyst"),
+  getSessions,
+);
+router.get(
+  "/analytics/sessions/:sessionUuid/events",
+  requireAuth,
+  requireRole("admin", "analyst"),
+  getSessionEvents,
+);
+router.post(
+  "/admin/assistant",
+  requireAuth,
+  requireRole("admin"),
+  askAssistant,
+);
 router.get("/orders", requireAuth, requireRole("admin"), getOrders);
+router.get("/orders/me", requireAuth, getOrders);
+router.patch(
+  "/orders/:id/status",
+  requireAuth,
+  requireRole("admin"),
+  updateOrderStatus,
+);
 router.post("/order", requireAuth, requireRole("client", "analyst"), createOrder);
 
 module.exports = router;
