@@ -183,6 +183,8 @@ function CabinetLayout({
   onLogout: () => void;
 }) {
   const navigate = useNavigate();
+  const location = useLocation();
+  const fluidMain = location.pathname.includes("/assistant");
 
   return (
     <div className="cabinet-shell">
@@ -217,7 +219,7 @@ function CabinetLayout({
           </Button>
         </div>
       </aside>
-      <main className="cabinet-main"><Outlet /></main>
+      <main className={fluidMain ? "cabinet-main cabinet-main--fluid" : "cabinet-main"}><Outlet /></main>
     </div>
   );
 }

@@ -21,8 +21,44 @@ function fmtPct(n) {
   return `${Math.round(Number(n) * 100)}`;
 }
 
+function aiServiceUrl() {
+  return (process.env.AI_SERVICE_URL || 'http://127.0.0.1:5002').replace(/\/$/, '');
+}
+
+async function completeWithAiService({ message, history, context }) {
+  const response = await fetch(`${aiServiceUrl()}/assistant`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, history, context }),
+    signal: AbortSignal.timeout(50_000),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data || typeof data.reply !== 'string') {
+    throw new Error(data?.message || `AI service HTTP ${response.status}`);
+  }
+  return data;
+}
+
 /**
- * ИИ-помощник: шаблонные ответы только из агрегатов БД.
+ * Модель подменяет локальный разбор только когда ИИ-сервис вернул mode=provider.
+ * Без LLM_API_URL/LLM_API_KEY и при недоступном сервисе остаётся разбор агрегатов.
+ */
+async function resolveReply(localReply, request) {
+  try {
+    const ai = await completeWithAiService(request);
+    if (ai.mode === 'provider' && ai.reply.trim()) {
+      return { reply: ai.reply.trim(), mode: 'provider' };
+    }
+    return { reply: localReply, mode: 'local' };
+  } catch (error) {
+    console.error('AI assistant service unavailable:', error.message);
+    return { reply: localReply, mode: 'fallback' };
+  }
+}
+
+/**
+ * ИИ-помощник: агрегаты из БД уходят в ai-service.
+ * Если языковая модель не настроена, ответ собирается по этим агрегатам здесь.
  */
 export function createAssistantController({ pool }) {
   return {
@@ -30,17 +66,21 @@ export function createAssistantController({ pool }) {
       const parsed = z.object({
         message: z.string().min(1).max(2000),
         project_id: z.number().int().positive().optional(),
+        history: z.array(z.object({
+          role: z.enum(['user', 'assistant']),
+          content: z.string().max(2000),
+        })).max(10).optional(),
       }).safeParse(req.body);
       if (!parsed.success) {
         return res.status(422).json({ error: 'validation' });
       }
-      const { message, project_id: projectId } = parsed.data;
+      const { message, project_id: projectId, history = [] } = parsed.data;
       const params = [];
       const where = projectId
         ? (params.push(projectId), 's.project_id = $1')
         : '1=1';
 
-      const [top, funnel, kpi, outcomes] = await Promise.all([
+      const [top, funnel, kpi, outcomes, orderStats] = await Promise.all([
         pool.query(
           `SELECT s.id, sr.friction_score, sr.p_abandon, sr.status,
                   sf.rage_clicks, sf.dead_clicks, sf.funnel_step, s.is_demo, s.outcome
@@ -84,10 +124,19 @@ export function createAssistantController({ pool }) {
            WHERE ${where}`,
           params,
         ),
+        pool.query(
+          `SELECT count(*)::int AS order_count,
+                  COALESCE(SUM(o.total), 0)::float AS revenue
+           FROM orders o
+           JOIN sessions s ON s.id = o.session_id
+           WHERE ${where}`,
+          params,
+        ),
       ]);
 
       const k = kpi.rows[0];
       const o = outcomes.rows[0];
+      const orders = orderStats.rows[0] || { order_count: 0, revenue: 0 };
       const worstStep = funnel.rows[0];
       const intent = detectIntent(message);
       const lines = [];
@@ -108,10 +157,47 @@ export function createAssistantController({ pool }) {
           : null,
       };
 
+      const context = {
+        order_count: Number(orders.order_count) || 0,
+        revenue: Number(orders.revenue) || 0,
+        sessions: k.sessions,
+        avg_friction_100: snapshot.avg_fs_100,
+        critical: k.critical,
+        problem: k.problem,
+        fallback_scores: k.fallback,
+        demo_sessions: k.demo,
+        outcomes: {
+          ordered: o.ordered,
+          abandoned: o.abandoned,
+          active: o.active,
+        },
+        worst_step: snapshot.worst_step,
+        funnel: funnel.rows.map((row) => ({
+          step: row.funnel_step,
+          label: STEP_NAMES[row.funnel_step] || String(row.funnel_step),
+          sessions: row.n,
+          abandoned: row.abandoned,
+          ordered: row.ordered,
+        })),
+        top_sessions: top.rows.map((session) => ({
+          id: session.id,
+          friction_100: Math.round(Number(session.friction_score) * 100),
+          funnel_step: STEP_NAMES[session.funnel_step] || session.funnel_step || null,
+          rage_clicks: session.rage_clicks ?? 0,
+          dead_clicks: session.dead_clicks ?? 0,
+          is_demo: Boolean(session.is_demo),
+        })),
+      };
+      const aiRequest = { message, history, context };
+
       if (k.sessions === 0) {
+        const { reply, mode } = await resolveReply(
+          'В выборке пока нет сессий. Запустите трекер на витрине или загрузите демонстрационные данные (seed), затем повторите вопрос.',
+          aiRequest,
+        );
         return res.json({
-          reply:
-            'В выборке пока нет сессий. Запустите трекер на витрине или загрузите демонстрационные данные (seed), затем повторите вопрос.',
+          reply,
+          mode,
           intent,
           snapshot,
           sources: { top_sessions: 0, funnel_steps: 0 },
@@ -241,8 +327,11 @@ export function createAssistantController({ pool }) {
         is_demo: Boolean(s.is_demo),
       }));
 
+      const { reply, mode } = await resolveReply(lines.join('\n'), aiRequest);
+
       return res.json({
-        reply: lines.join('\n'),
+        reply,
+        mode,
         intent,
         snapshot,
         sources: {

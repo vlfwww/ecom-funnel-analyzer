@@ -18,6 +18,70 @@ test("local assistant gives funnel guidance for abandonment questions", () => {
   assert.match(answer, /тепловую карту/);
 });
 
+test("assistant calls the configured provider and returns its reply", async () => {
+  const endpoint = process.env.LLM_API_URL;
+  const apiKey = process.env.LLM_API_KEY;
+  const model = process.env.LLM_MODEL;
+  process.env.LLM_API_URL = "http://llm.test/v1/chat/completions";
+  process.env.LLM_API_KEY = "test-key";
+  process.env.LLM_MODEL = "test-model";
+  const originalFetch = global.fetch;
+  let payload;
+  global.fetch = async (_url, init) => {
+    payload = JSON.parse(init.body);
+    return {
+      ok: true,
+      json: async () => ({ choices: [{ message: { content: "  Разберите шаг оплаты.  " } }] }),
+    };
+  };
+  try {
+    const result = await createAssistantAnswer({
+      message: "Где узкое место?",
+      history: [{ role: "user", content: "Что с воронкой?" }],
+      context: { order_count: 1, revenue: 10, sessions: 3 },
+    });
+    assert.equal(result.mode, "provider");
+    assert.equal(result.reply, "Разберите шаг оплаты.");
+    assert.equal(payload.model, "test-model");
+    assert.match(payload.messages.at(-1).content, /"sessions":3/);
+  } finally {
+    global.fetch = originalFetch;
+    if (endpoint === undefined) delete process.env.LLM_API_URL;
+    else process.env.LLM_API_URL = endpoint;
+    if (apiKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = apiKey;
+    if (model === undefined) delete process.env.LLM_MODEL;
+    else process.env.LLM_MODEL = model;
+  }
+});
+
+test("assistant explains the public rate limit instead of failing", async () => {
+  const endpoint = process.env.LLM_API_URL;
+  const apiKey = process.env.LLM_API_KEY;
+  process.env.LLM_API_URL = "http://llm.test/v1/chat/completions";
+  process.env.LLM_API_KEY = "public";
+  const originalFetch = global.fetch;
+  global.fetch = async () => ({
+    ok: false,
+    status: 402,
+    json: async () => ({ error: { message: "rate limit" } }),
+  });
+  try {
+    const result = await createAssistantAnswer({
+      message: "Что с воронкой?",
+      context: { order_count: 1, revenue: 10 },
+    });
+    assert.equal(result.mode, "provider");
+    assert.match(result.reply, /45 секунд/);
+  } finally {
+    global.fetch = originalFetch;
+    if (endpoint === undefined) delete process.env.LLM_API_URL;
+    else process.env.LLM_API_URL = endpoint;
+    if (apiKey === undefined) delete process.env.LLM_API_KEY;
+    else process.env.LLM_API_KEY = apiKey;
+  }
+});
+
 test("assistant responds with aggregate insights when no external provider is configured", async () => {
   const endpoint = process.env.LLM_API_URL;
   const apiKey = process.env.LLM_API_KEY;

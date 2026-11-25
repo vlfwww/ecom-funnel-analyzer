@@ -1302,6 +1302,7 @@ html[data-theme="dark"] .checkout-card-visual {
   justify-content: flex-start;
 }
 .cabinet-main { padding: 24px; max-width: 1280px; width: 100%; }
+.cabinet-main--fluid { max-width: none; }
 
 .topnav {
   display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
@@ -2891,8 +2892,8 @@ html[data-theme="dark"] .ax-chip.is-active { color: #0e1411; }
   display: flex;
   flex-direction: column;
   gap: 16px;
+  width: 100%;
   height: calc(100dvh - 48px);
-  max-width: 920px;
   min-height: 560px;
 }
 
@@ -3029,6 +3030,9 @@ html[data-theme="dark"] .ax-chip.is-active { color: #0e1411; }
   max-width: min(100%, 640px);
   animation: assistant-in 280ms ease-out both;
 }
+.assistant-bubble--assistant {
+  max-width: 100%;
+}
 .assistant-bubble--user {
   align-self: flex-end;
   grid-template-columns: minmax(0, 1fr) 36px;
@@ -3085,6 +3089,60 @@ html[data-theme="dark"] .assistant-bubble--user .assistant-bubble-avatar {
   line-height: 1.45;
 }
 .assistant-bubble-text p:last-child { margin-bottom: 0; }
+
+.assistant-md h2,
+.assistant-md h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.assistant-md ul,
+.assistant-md ol {
+  margin: 0 0 8px;
+  padding-left: 1.2em;
+}
+.assistant-md li {
+  margin: 0 0 4px;
+  font-size: 14px;
+  line-height: 1.45;
+}
+.assistant-md li:last-child { margin-bottom: 0; }
+.assistant-md blockquote {
+  margin: 0 0 8px;
+  padding: 2px 0 2px 10px;
+  border-left: 3px solid var(--accent);
+  color: var(--text-muted);
+}
+.assistant-md blockquote p { color: inherit; }
+.assistant-md code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.92em;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+.assistant-md-table {
+  overflow-x: auto;
+  margin: 0 0 10px;
+}
+.assistant-md table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.assistant-md th,
+.assistant-md td {
+  border: 1px solid var(--border);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+}
+.assistant-md th {
+  background: color-mix(in srgb, var(--surface) 70%, var(--border));
+  font-weight: 650;
+}
+.assistant-md > :last-child { margin-bottom: 0; }
 
 .assistant-session-chips {
   list-style: none;

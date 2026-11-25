@@ -1,7 +1,7 @@
 const pool = require("../config/db");
 const { calculateFrictionScore } = require("../../ai-service/src/friction");
 
-const aiServiceUrl = process.env.AI_SERVICE_URL ?? "http://127.0.0.1:5001";
+const aiServiceUrl = process.env.AI_SERVICE_URL ?? "http://127.0.0.1:5002";
 
 const localSessionScore = (session) => ({
   ...session,

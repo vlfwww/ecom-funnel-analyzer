@@ -1,4 +1,4 @@
-import { normalize, intensity } from '../heatmap.js';
+import { normalize } from '../heatmap.js';
 
 const STATUS_LABEL = {
   normal: 'Норма',
@@ -147,6 +147,7 @@ export function createSessionController({ pool }) {
          JOIN sessions s ON s.id = tb.session_id
          CROSS JOIN LATERAL jsonb_array_elements(tb.payload->'events') AS e
          WHERE s.project_id = $1
+           AND s.is_demo IS NOT TRUE
            AND COALESCE(tb.payload->'page'->>'url', '/') = $2
            AND (e->>'type') IN ('click', 'rage_click', 'dead_click')
            AND e->>'x' IS NOT NULL
@@ -157,22 +158,52 @@ export function createSessionController({ pool }) {
       if (!rows.length) {
         return res.json({ points: [], empty: true, message: 'нет данных' });
       }
-      const doc = rows[0].page || { docW: 1440, docH: 2000 };
-      const docW = Number(doc.docW) || 1440;
-      const docH = Number(doc.docH) || 2000;
-      const rawPoints = rows.map((r) => ({ x: Number(r.x), y: Number(r.y) }));
-      const maxI = Math.max(
-        ...rawPoints.map((p) => intensity(rawPoints, p.x, p.y, 25)),
-        1e-9,
-      );
-      const points = rawPoints.map((p) => {
-        const n = normalize(p, { docW, docH });
+      const samples = rows.map((r) => {
+        const page = r.page || {};
         return {
-          x: Math.round(n.xn * 1000) / 1000,
-          y: Math.round(n.yn * 1000) / 1000,
-          value: intensity(rawPoints, p.x, p.y, 25) / maxI,
+          x: Number(r.x),
+          y: Number(r.y),
+          docW: Number(page.docW) || 1440,
+          docH: Number(page.docH) || 2000,
+          page,
         };
       });
+      const sizeCounts = new Map();
+      for (const sample of samples) {
+        const key = `${sample.docW}x${sample.docH}`;
+        sizeCounts.set(key, (sizeCounts.get(key) || 0) + 1);
+      }
+      let dominant = samples[0];
+      let dominantCount = 0;
+      for (const sample of samples) {
+        const count = sizeCounts.get(`${sample.docW}x${sample.docH}`);
+        if (count > dominantCount) {
+          dominant = sample;
+          dominantCount = count;
+        }
+      }
+      const norm = samples.map((sample) => normalize(sample, sample));
+      const sigma = 0.045;
+      const weights = norm.map((point) =>
+        norm.reduce(
+          (sum, other) =>
+            sum +
+            Math.exp(
+              -((point.xn - other.xn) ** 2 + (point.yn - other.yn) ** 2) /
+                (2 * sigma * sigma),
+            ),
+          0,
+        ),
+      );
+      const maxI = Math.max(...weights, 1e-9);
+      const points = norm.map((point, index) => ({
+        x: Math.round(point.xn * 1000) / 1000,
+        y: Math.round(point.yn * 1000) / 1000,
+        value: weights[index] / maxI,
+      }));
+      const doc = dominant.page || {};
+      const docW = dominant.docW;
+      const docH = dominant.docH;
       const shot = await pool.query(
         `SELECT screenshot_path FROM heatmaps
          WHERE project_id = $1 AND page_url = $2

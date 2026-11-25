@@ -71,7 +71,10 @@ app.post("/assistant", async (req, res) => {
   }
 });
 
-const port = Number(process.env.PORT ?? 5001);
+const port = Number(process.env.PORT ?? 5002);
+const llmReady = Boolean(process.env.LLM_API_URL) && Boolean(process.env.LLM_API_KEY);
 app.listen(port, "0.0.0.0", () => {
-  console.log(`AI scoring service listening on port ${port}`);
+  console.log(
+    `AI service listening on port ${port}; assistant: ${llmReady ? "model" : "local"}`,
+  );
 });

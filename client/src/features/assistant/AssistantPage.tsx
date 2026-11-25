@@ -10,6 +10,7 @@ import {
 import { toast } from "sonner";
 import { apiFetch } from "../../shared/api";
 import { Button } from "../../shared/ui";
+import { AssistantMarkdown } from "./AssistantMarkdown";
 
 type Msg = {
   id: string;
@@ -62,12 +63,13 @@ export function AssistantPage() {
     {
       id: "welcome",
       role: "assistant",
-      text: "Отвечаю по шаблонам на основе агрегатов из БД. Выберите подсказку или спросите про сессии, воронку, индекс затруднений, тепловую карту или рекомендации.",
+      text: "Спросите про сессии, воронку, индекс затруднений, тепловую карту или рекомендации. Ответ опирается на агрегаты из базы.",
     },
   ]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot | null>(null);
+  const [mode, setMode] = useState<"provider" | "local" | "fallback" | null>(null);
   const scrollerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -90,7 +92,13 @@ export function AssistantPage() {
       try {
         res = await apiFetch("/api/assistant", {
           method: "POST",
-          body: JSON.stringify({ message: trimmed }),
+          body: JSON.stringify({
+            message: trimmed,
+            history: messages.slice(-10).map((item) => ({
+              role: item.role,
+              content: item.text.slice(0, 2000),
+            })),
+          }),
         });
       } catch {
         throw new Error(
@@ -111,6 +119,9 @@ export function AssistantPage() {
         throw new Error("Получен некорректный ответ");
       }
       if (data.snapshot) setSnapshot(data.snapshot as Snapshot);
+      if (data.mode === "provider" || data.mode === "local" || data.mode === "fallback") {
+        setMode(data.mode);
+      }
       setMessages((m) => [
         ...m,
         {
@@ -159,6 +170,15 @@ export function AssistantPage() {
           </div>
           <div className="assistant-hero-copy">
             <h1>ИИ-помощник</h1>
+            <p>
+              {mode === "provider"
+                ? "Последний ответ дала языковая модель по агрегатам из базы."
+                : mode === "fallback"
+                  ? "ИИ-сервис не ответил, показан разбор по агрегатам базы."
+                  : mode === "local"
+                    ? "Языковая модель не настроена: ответ собран по агрегатам базы."
+                    : "Спросите про сессии, воронку или индекс затруднений."}
+            </p>
           </div>
         </div>
 
@@ -207,9 +227,13 @@ export function AssistantPage() {
               </div>
               <div className="assistant-bubble-body">
                 <div className="assistant-bubble-text">
-                  {formatLines(m.text).map((line, i) => (
-                    <p key={`${m.id}-${i}`}>{line}</p>
-                  ))}
+                  {m.role === "assistant" ? (
+                    <AssistantMarkdown text={m.text} />
+                  ) : (
+                    formatLines(m.text).map((line, i) => (
+                      <p key={`${m.id}-${i}`}>{line}</p>
+                    ))
+                  )}
                 </div>
                 {m.sessions && m.sessions.length > 0 ? (
                   <ul className="assistant-session-chips">

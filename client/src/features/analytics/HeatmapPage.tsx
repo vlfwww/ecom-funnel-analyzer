@@ -109,13 +109,13 @@ function drawHeatLayer(
   for (const p of points) {
     const x = Math.min(1, Math.max(0, p.x)) * w;
     const y = Math.min(1, Math.max(0, p.y)) * h;
-    const radius = 28 + p.value * 48;
+    const radius = Math.max(42, w * 0.05) + p.value * w * 0.035;
     const g = octx.createRadialGradient(x, y, 0, x, y, radius);
-    const a = 0.18 + p.value * 0.72;
-    g.addColorStop(0, heatColor(0.55 + p.value * 0.45, a));
-    g.addColorStop(0.35, heatColor(0.35 + p.value * 0.4, a * 0.55));
-    g.addColorStop(0.7, heatColor(0.15 + p.value * 0.25, a * 0.2));
-    g.addColorStop(1, heatColor(0.05, 0));
+    const a = 0.62 + p.value * 0.38;
+    g.addColorStop(0, heatColor(0.92, a));
+    g.addColorStop(0.38, heatColor(0.62 + p.value * 0.3, a * 0.72));
+    g.addColorStop(0.72, heatColor(0.28, a * 0.28));
+    g.addColorStop(1, heatColor(0.08, 0));
     octx.fillStyle = g;
     octx.beginPath();
     octx.arc(x, y, radius, 0, Math.PI * 2);
@@ -124,7 +124,7 @@ function drawHeatLayer(
 
   ctx.save();
   ctx.globalAlpha = opacity;
-  ctx.globalCompositeOperation = "screen";
+  ctx.globalCompositeOperation = "source-over";
   ctx.drawImage(off, 0, 0);
   ctx.restore();
 }
@@ -276,21 +276,27 @@ export function HeatmapPage() {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
-    const w = canvas.width;
-    const h = canvas.height;
     const docW = pageMeta.docW || DEFAULT_PAGE.docW;
     const docH = pageMeta.docH || DEFAULT_PAGE.docH;
+
+    const maxW = 1200;
+    const maxH = 920;
+    if (shotImage) {
+      const fit = Math.min(maxW / shotImage.naturalWidth, maxH / shotImage.naturalHeight, 1);
+      canvas.width = Math.max(1, Math.round(shotImage.naturalWidth * fit));
+      canvas.height = Math.max(1, Math.round(shotImage.naturalHeight * fit));
+    } else if (canvas.width !== CANVAS_W || canvas.height !== CANVAS_H) {
+      canvas.width = CANVAS_W;
+      canvas.height = CANVAS_H;
+    }
+    const w = canvas.width;
+    const h = canvas.height;
 
     ctx.clearRect(0, 0, w, h);
 
     if (shotImage) {
-      ctx.fillStyle = "#0d1210";
-      ctx.fillRect(0, 0, w, h);
-      const scale = Math.min(w / shotImage.naturalWidth, h / shotImage.naturalHeight);
-      const dw = shotImage.naturalWidth * scale;
-      const dh = shotImage.naturalHeight * scale;
-      ctx.drawImage(shotImage, (w - dw) / 2, (h - dh) / 2, dw, dh);
-      ctx.fillStyle = "rgba(8,12,10,0.28)";
+      ctx.drawImage(shotImage, 0, 0, w, h);
+      ctx.fillStyle = "rgba(8,12,10,0.08)";
       ctx.fillRect(0, 0, w, h);
     } else {
       drawBackdrop(ctx, w, h);

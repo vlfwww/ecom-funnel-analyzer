@@ -26,7 +26,7 @@ const askAssistant = async (req, res) => {
        FROM orders`,
     );
     const aiResponse = await fetch(
-      `${process.env.AI_SERVICE_URL || "http://127.0.0.1:5001"}/assistant`,
+      `${process.env.AI_SERVICE_URL || "http://127.0.0.1:5002"}/assistant`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
