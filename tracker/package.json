@@ -1,0 +1,16 @@
+{
+  "name": "efa-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --minify --outfile=dist/tracker.js --target=es2018 && node scripts/check-size.js",
+    "dev": "esbuild src/index.js --bundle --outfile=dist/tracker.js --target=es2018 --watch"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "dependencies": {
+    "ecom-funnel-analyzer": "file:.."
+  }
+}

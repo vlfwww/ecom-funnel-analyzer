@@ -99,7 +99,7 @@ export const Header = ({
             <Store size={21} />
           </div>
           <div className="flex min-w-0 flex-col">
-            <span className="truncate text-sm font-bold tracking-tight text-slate-900 sm:text-base">
+            <span className="truncate font-display text-sm font-bold tracking-tight text-slate-900 sm:text-base">
               Northstar Market
             </span>
             <span className="hidden text-xs font-medium text-slate-500 sm:block">

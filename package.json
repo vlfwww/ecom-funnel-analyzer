@@ -1,0 +1,19 @@
+{
+  "name": "ecom-funnel-analyzer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test --experimental-test-coverage tests/unit/*.test.js",
+    "test:integration": "node --test --test-concurrency=1 tests/integration/*.test.js",
+    "test:ml": "node --test tests/ml/*.test.js",
+    "test:e2e": "npx playwright test",
+    "test:load": "k6 run tests/load/collect.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.51.0",
+    "bcrypt": "^6.0.0",
+    "pg": "^8.13.3",
+    "supertest": "^7.0.0"
+  }
+}

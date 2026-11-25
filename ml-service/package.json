@@ -1,0 +1,22 @@
+{
+  "name": "efa-ml-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22 <24"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "train": "node scripts/train.js",
+    "evaluate": "node scripts/evaluate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tensorflow/tfjs": "^4.22.0",
+    "@tensorflow/tfjs-node": "^4.22.0",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "zod": "^3.24.2"
+  }
+}

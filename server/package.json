@@ -1,24 +1,33 @@
 {
-  "name": "server",
+  "name": "efa-server",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "scripts": {
-    "test": "node --test",
-    "migrate": "node migrate.js"
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "scripts": {
+    "start": "node src/index.js",
+    "worker": "node src/workers/scoring.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node scripts/seed.js",
+    "retention": "node scripts/retention.js",
+    "backup": "powershell -File scripts/backup.ps1",
+    "test": "node --test"
+  },
   "dependencies": {
     "bcrypt": "^6.0.0",
-    "cors": "^2.8.6",
-    "dotenv": "^18.0.3",
-    "express": "^5.2.1",
-    "pg": "^8.23.0"
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "ecom-funnel-analyzer": "file:..",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.13.3",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0"
+    "supertest": "^7.0.0"
   }
 }

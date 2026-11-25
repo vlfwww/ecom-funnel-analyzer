@@ -1,67 +1,89 @@
 export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
 
-let accessToken: string | null = null;
-type Session = {
-  accessToken: string;
-  user: { id: string | number; email: string; role: string };
+export type Role = "client" | "analyst" | "admin";
+export type User = {
+  id: number;
+  login: string;
+  role: Role;
+  first_name?: string;
+  last_name?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
+  avatar_url?: string;
+  created_at?: string;
 };
 
-let refreshRequest: Promise<Session | null> | null = null;
+const TOKEN_KEY = "efa_token";
+const USER_KEY = "efa_user";
 
-export const setAccessToken = (token: string | null) => {
+let accessToken: string | null = localStorage.getItem(TOKEN_KEY);
+
+export function getStoredUser(): User | null {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    return raw ? (JSON.parse(raw) as User) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setSession(token: string | null, user: User | null) {
   accessToken = token;
-};
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
+  if (user) localStorage.setItem(USER_KEY, JSON.stringify(user));
+  else localStorage.removeItem(USER_KEY);
+}
 
-export const refreshSession = async (): Promise<Session | null> => {
-  if (!refreshRequest) {
-    refreshRequest = fetch(`${API_URL}/api/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    })
-      .then(async (response) => {
-        if (response.status === 204 || !response.ok) return null;
-        const data = await response.json();
-        if (
-          typeof data.accessToken !== "string" ||
-          !data.user ||
-          !["string", "number"].includes(typeof data.user.id) ||
-          typeof data.user.email !== "string" ||
-          typeof data.user.role !== "string"
-        ) {
-          throw new Error("Сервер вернул некорректный ответ авторизации");
-        }
-        const session: Session = {
-          accessToken: data.accessToken,
-          user: data.user,
-        };
-        setAccessToken(session.accessToken);
-        return session;
-      })
-      .finally(() => {
-        refreshRequest = null;
-      });
+export function updateStoredUser(user: User) {
+  localStorage.setItem(USER_KEY, JSON.stringify(user));
+}
+
+export function clearSession() {
+  setSession(null, null);
+}
+
+export async function apiFetch(path: string, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers);
+  if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
+  if (init.body && !headers.has("Content-Type")) {
+    headers.set("Content-Type", "application/json");
   }
-  return refreshRequest;
-};
+  return fetch(`${API_URL}${path}`, { ...init, headers });
+}
 
-export const apiFetch = async (
-  path: string,
-  init: RequestInit = {},
-): Promise<Response> => {
-  const sendRequest = () => {
-    const headers = new Headers(init.headers);
-    if (accessToken) headers.set("Authorization", `Bearer ${accessToken}`);
-    return fetch(`${API_URL}${path}`, {
-      ...init,
-      headers,
-      credentials: "include",
-    });
-  };
+export async function login(loginName: string, password: string) {
+  const res = await apiFetch("/api/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ login: loginName, password }),
+  });
+  if (!res.ok) throw new Error("Неверный логин или пароль");
+  const data = await res.json();
+  setSession(data.token, data.user);
+  return data.user as User;
+}
 
-  let response = await sendRequest();
-  if (response.status === 401 && !path.startsWith("/api/auth/")) {
-    const session = await refreshSession();
-    if (session) response = await sendRequest();
+export async function register(loginName: string, password: string) {
+  const res = await apiFetch("/api/auth/register", {
+    method: "POST",
+    body: JSON.stringify({ login: loginName, password }),
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(body.error === "login_taken" ? "Такой e-mail уже зарегистрирован" : "Ошибка регистрации");
   }
-  return response;
-};
+  const data = await res.json();
+  setSession(data.token, data.user);
+  return data.user as User;
+}
+
+export function getTrackerSessionId(): string {
+  const KEY = "efa_session_id";
+  let id = sessionStorage.getItem(KEY);
+  if (!id) {
+    id = crypto.randomUUID();
+    sessionStorage.setItem(KEY, id);
+  }
+  return id;
+}

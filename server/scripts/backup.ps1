@@ -1,36 +1,31 @@
+﻿# Резервное копирование PostgreSQL + шифрование архива AES-256 (OpenSSL)
 param(
-  [string]$OutputDirectory = ".\backups"
+  [string]$OutDir = ".\backups",
+  [string]$DatabaseUrl = $env:DATABASE_URL
 )
 
-$ErrorActionPreference = "Stop"
-
-if (-not $env:DB_NAME -or -not $env:DB_USER -or -not $env:DB_PASSWORD) {
-  throw "Set DB_NAME, DB_USER and DB_PASSWORD environment variables before backup."
+if (-not $DatabaseUrl) {
+  Write-Error "Set DATABASE_URL or pass -DatabaseUrl"
+  exit 1
 }
 
-$pgDump = Get-Command pg_dump -ErrorAction SilentlyContinue
-if (-not $pgDump) {
-  throw "pg_dump is not installed or is not available in PATH."
+New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
+$stamp = Get-Date -Format "yyyyMMdd_HHmmss"
+$dump = Join-Path $OutDir "efa_$stamp.sql"
+$archive = Join-Path $OutDir "efa_$stamp.sql.enc"
+
+Write-Host "pg_dump -> $dump"
+& pg_dump $DatabaseUrl -f $dump
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+$pass = $env:BACKUP_PASSWORD
+if (-not $pass) {
+  Write-Error "Set BACKUP_PASSWORD for AES-256 encryption"
+  exit 1
 }
 
-New-Item -ItemType Directory -Force -Path $OutputDirectory | Out-Null
-$timestamp = Get-Date -Format "yyyyMMdd-HHmmss"
-$backupPath = Join-Path $OutputDirectory "$($env:DB_NAME)-$timestamp.dump"
-$hostName = if ($env:DB_HOST) { $env:DB_HOST } else { "localhost" }
-$port = if ($env:DB_PORT) { $env:DB_PORT } else { "5432" }
-$env:PGPASSWORD = $env:DB_PASSWORD
-try {
-  & $pgDump.Source `
-    --host $hostName `
-    --port $port `
-    --username $env:DB_USER `
-    --format custom `
-    --file $backupPath `
-    $env:DB_NAME
-  if ($LASTEXITCODE -ne 0) {
-    throw "pg_dump failed with exit code $LASTEXITCODE."
-  }
-  Write-Output "Backup created: $backupPath"
-} finally {
-  Remove-Item Env:PGPASSWORD -ErrorAction SilentlyContinue
-}
+Write-Host "Encrypting with AES-256..."
+& openssl enc -aes-256-cbc -salt -pbkdf2 -in $dump -out $archive -pass "pass:$pass"
+Remove-Item $dump
+Write-Host "Done: $archive"
+Write-Host "Restore: openssl enc -d -aes-256-cbc -pbkdf2 -in $archive -out restore.sql -pass pass:**** ; psql `$DatabaseUrl -f restore.sql"

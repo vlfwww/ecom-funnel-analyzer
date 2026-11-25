@@ -1,0 +1,214 @@
+[
+  {
+    "num": "2.1",
+    "title": "BPMN-диаграмма существующего процесса «AS-IS»",
+    "images": [
+      {
+        "id": "rId8",
+        "file": "media/image1.png"
+      },
+      {
+        "id": "rId9",
+        "file": "media/image2.svg"
+      }
+    ]
+  },
+  {
+    "num": "2.2",
+    "title": "BPMN-диаграмма целевого процесса «TO-BE»",
+    "images": [
+      {
+        "id": "rId10",
+        "file": "media/image3.png"
+      },
+      {
+        "id": "rId11",
+        "file": "media/image4.svg"
+      }
+    ]
+  },
+  {
+    "num": "2.3",
+    "title": "Архитектура пайплайна интеллектуальной обработки поведенческих данных",
+    "images": [
+      {
+        "id": "rId12",
+        "file": "media/image5.png"
+      },
+      {
+        "id": "rId13",
+        "file": "media/image6.svg"
+      }
+    ]
+  },
+  {
+    "num": "2.3",
+    "title": "Диаграмма вариантов использования",
+    "images": [
+      {
+        "id": "rId14",
+        "file": "media/image7.png"
+      }
+    ]
+  },
+  {
+    "num": "2.4",
+    "title": "Контекстная диаграмма программного средства",
+    "images": [
+      {
+        "id": "rId15",
+        "file": "media/image8.png"
+      }
+    ]
+  },
+  {
+    "num": "2.5",
+    "title": "Логическая модель данных программного средства",
+    "images": [
+      {
+        "id": "rId16",
+        "file": "media/image9.png"
+      }
+    ]
+  },
+  {
+    "num": "3.1",
+    "title": "Архитектура программного средства",
+    "images": [
+      {
+        "id": "rId17",
+        "file": "media/image10.png"
+      }
+    ]
+  },
+  {
+    "num": "3.2",
+    "title": "Диаграмма последовательности приема телеметрии и скоринга сессии",
+    "images": [
+      {
+        "id": "rId18",
+        "file": "media/image11.png"
+      }
+    ]
+  },
+  {
+    "num": "3.3",
+    "title": "Физическая модель данных",
+    "images": [
+      {
+        "id": "rId19",
+        "file": "media/image12.png"
+      }
+    ]
+  },
+  {
+    "num": "3.4",
+    "title": "Схема навигации экранов",
+    "images": [
+      {
+        "id": "rId20",
+        "file": "media/image13.png"
+      }
+    ]
+  },
+  {
+    "num": "3.5",
+    "title": "Палитра светлой и тёмной тем",
+    "images": [
+      {
+        "id": "rId21",
+        "file": "media/image14.png"
+      }
+    ]
+  },
+  {
+    "num": "3.6",
+    "title": "Типографическая шкала и основные компоненты",
+    "images": [
+      {
+        "id": "rId22",
+        "file": "media/image15.png"
+      }
+    ]
+  },
+  {
+    "num": "3.7",
+    "title": "Макет экрана «Каталог»",
+    "images": [
+      {
+        "id": "rId23",
+        "file": "media/image16.png"
+      }
+    ]
+  },
+  {
+    "num": "3.8",
+    "title": "Макет экрана «Оформление заказа»",
+    "images": [
+      {
+        "id": "rId24",
+        "file": "media/image17.png"
+      }
+    ]
+  },
+  {
+    "num": "3.9",
+    "title": "Макет экрана «Аналитика поведения»",
+    "images": [
+      {
+        "id": "rId25",
+        "file": "media/image18.png"
+      }
+    ]
+  },
+  {
+    "num": "3.10",
+    "title": "Макет экрана «Тепловая карта и воспроизведение»",
+    "images": [
+      {
+        "id": "rId26",
+        "file": "media/image19.png"
+      }
+    ]
+  },
+  {
+    "num": "3.11",
+    "title": "Макет экрана «Заказы» (администратор)",
+    "images": [
+      {
+        "id": "rId27",
+        "file": "media/image20.png"
+      }
+    ]
+  },
+  {
+    "num": "3.12",
+    "title": "Макеты мобильных версий и тёмной темы",
+    "images": [
+      {
+        "id": "rId28",
+        "file": "media/image21.png"
+      }
+    ]
+  },
+  {
+    "num": "3.13",
+    "title": "Алгоритм обнаружения «яростных кликов»",
+    "images": [
+      {
+        "id": "rId29",
+        "file": "media/image22.png"
+      }
+    ]
+  },
+  {
+    "num": "3.14",
+    "title": "Алгоритм обработки сессии и скоринга",
+    "images": [
+      {
+        "id": "rId30",
+        "file": "media/image23.png"
+      }
+    ]
+  }
+]

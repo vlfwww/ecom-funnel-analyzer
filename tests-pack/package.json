@@ -1,0 +1,10 @@
+{
+  "name": "efa-tests-pack",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test --experimental-test-coverage \"tests/unit/*.test.js\"",
+    "test:integration": "node --test \"tests/integration/*.test.js\"",
+    "test:ml": "node --test \"tests/ml/*.test.js\""
+  }
+}

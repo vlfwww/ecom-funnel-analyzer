@@ -5,7 +5,7 @@ export const Footer = () => (
     <div className="flex w-full max-w-7xl flex-col items-center justify-between gap-2 text-center sm:flex-row sm:text-left">
       <Link
         to="/"
-        className="text-sm font-semibold tracking-tight text-slate-700 transition hover:text-sky-700"
+        className="font-display text-sm font-semibold tracking-tight text-slate-700 transition hover:text-sky-700"
       >
         Northstar Market
       </Link>
