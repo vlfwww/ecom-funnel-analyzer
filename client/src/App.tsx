@@ -17,6 +17,7 @@ import {
   EyeOff,
   LayoutDashboard,
   LogOut,
+  Menu,
   MessageSquare,
   Moon,
   Package,
@@ -25,6 +26,7 @@ import {
   Sun,
   UserRound,
   Users,
+  X,
 } from "lucide-react";
 import {
   clearSession,
@@ -118,51 +120,76 @@ function ShopLayout({
 }) {
   const { pathname } = useLocation();
   const isAuth = pathname === "/auth";
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  const links = (
+    <>
+      <NavLink to="/" end onClick={() => setMenuOpen(false)}>Главная</NavLink>
+      <NavLink to="/catalog" onClick={() => setMenuOpen(false)}>Каталог</NavLink>
+      {user ? <NavLink to="/cart" onClick={() => setMenuOpen(false)}>Корзина ({cartCount})</NavLink> : null}
+      {user?.role === "client" ? <NavLink to="/orders" onClick={() => setMenuOpen(false)}>Мои заказы</NavLink> : null}
+      {user && (user.role === "analyst" || user.role === "admin") ? (
+        <NavLink to="/admin-panel" onClick={() => setMenuOpen(false)}>Админ-панель</NavLink>
+      ) : null}
+    </>
+  );
+
+  const account = user ? (
+    <>
+      <NavLink
+        to={user.role === "client" ? "/profile" : "/admin-panel/profile"}
+        className="topnav-profile"
+        title="Профиль"
+        onClick={() => setMenuOpen(false)}
+      >
+        {user.avatar_url ? (
+          <img src={user.avatar_url} alt="" className="topnav-avatar" />
+        ) : (
+          <span className="topnav-avatar-fallback">
+            {(user.first_name || user.login || "?").charAt(0).toUpperCase()}
+          </span>
+        )}
+        <span className="muted topnav-profile-name">
+          {[user.first_name, user.last_name].filter(Boolean).join(" ") || user.login}
+        </span>
+      </NavLink>
+      <Button type="button" onClick={onLogout}>Выйти</Button>
+    </>
+  ) : (
+    <>
+      <NavLink to="/auth" onClick={() => setMenuOpen(false)}><Button type="button" variant="primary">Войти</Button></NavLink>
+      <NavLink to="/auth?mode=register" onClick={() => setMenuOpen(false)}><Button type="button">Зарегистрироваться</Button></NavLink>
+    </>
+  );
 
   return (
     <div className="shop-shell">
-      <header className={`topnav${isAuth ? " is-auth" : ""}`}>
+      <header className={`topnav${isAuth ? " is-auth" : ""}${menuOpen ? " is-open" : ""}`}>
         <Link to="/" className="brand">NIT Shop</Link>
         {!isAuth ? (
           <>
-            <nav className="links">
-              <NavLink to="/" end>Главная</NavLink>
-              <NavLink to="/catalog">Каталог</NavLink>
-              {user ? <NavLink to="/cart">Корзина ({cartCount})</NavLink> : null}
-              {user?.role === "client" ? <NavLink to="/orders">Мои заказы</NavLink> : null}
-              {user && (user.role === "analyst" || user.role === "admin") ? (
-                <NavLink to="/admin-panel">Админ-панель</NavLink>
-              ) : null}
-            </nav>
-            <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+            <nav className="links" aria-label="Основная навигация">{links}</nav>
+            <div className="topnav-tools">
               <ThemeToggle theme={theme} setTheme={setTheme} />
-              {user ? (
-                <>
-                  <NavLink
-                    to={user.role === "client" ? "/profile" : "/admin-panel/profile"}
-                    className="topnav-profile"
-                    title="Профиль"
-                  >
-                    {user.avatar_url ? (
-                      <img src={user.avatar_url} alt="" className="topnav-avatar" />
-                    ) : (
-                      <span className="topnav-avatar-fallback">
-                        {(user.first_name || user.login || "?").charAt(0).toUpperCase()}
-                      </span>
-                    )}
-                    <span className="muted topnav-profile-name">
-                      {[user.first_name, user.last_name].filter(Boolean).join(" ") || user.login}
-                    </span>
-                  </NavLink>
-                  <Button type="button" onClick={onLogout}>Выйти</Button>
-                </>
-              ) : (
-                <>
-                  <NavLink to="/auth"><Button type="button" variant="primary">Войти</Button></NavLink>
-                  <NavLink to="/auth?mode=register"><Button type="button">Зарегистрироваться</Button></NavLink>
-                </>
-              )}
+              <div className="topnav-account">{account}</div>
+              <button
+                type="button"
+                className="nav-burger"
+                aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+                aria-expanded={menuOpen}
+                onClick={() => setMenuOpen((open) => !open)}
+              >
+                {menuOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+              </button>
             </div>
+            <nav className="nav-drawer" aria-label="Мобильная навигация">
+              {links}
+              <div className="nav-drawer-account">{account}</div>
+            </nav>
           </>
         ) : (
           <div className="topnav-auth-actions">
@@ -185,11 +212,27 @@ function CabinetLayout({
   const navigate = useNavigate();
   const location = useLocation();
   const fluidMain = location.pathname.includes("/assistant");
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname]);
 
   return (
     <div className="cabinet-shell">
-      <aside className="cabinet-nav">
-        <div className="brand" style={{ marginBottom: 16, padding: "0 8px" }}>Админ-панель</div>
+      <aside className={`cabinet-nav${menuOpen ? " is-open" : ""}`}>
+        <div className="cabinet-nav-bar">
+          <div className="brand">Админ-панель</div>
+          <button
+            type="button"
+            className="nav-burger cabinet-burger"
+            aria-label={menuOpen ? "Закрыть меню" : "Открыть меню"}
+            aria-expanded={menuOpen}
+            onClick={() => setMenuOpen((open) => !open)}
+          >
+            {menuOpen ? <X size={18} aria-hidden /> : <Menu size={18} aria-hidden />}
+          </button>
+        </div>
         <div className="cabinet-nav-links">
           <NavLink to="/admin-panel" end><LayoutDashboard size={16} /> Аналитика</NavLink>
           <NavLink to="/admin-panel/heatmap"><BarChart3 size={16} /> Тепловая карта</NavLink>

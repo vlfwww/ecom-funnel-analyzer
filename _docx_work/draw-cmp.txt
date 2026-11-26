@@ -1,0 +1,57 @@
+cur drawings 34 bak 20
+--- CURRENT ---
+0 media/image1.png 12.86x13.81cm file 2500x959 aspect file 2.607 shown 0.931 STRETCH | Рисунок
+1 media/image3.png 12.86x13.81cm file 2500x959 aspect file 2.607 shown 0.931 STRETCH | Рисунок
+2 media/image5.png 12.86x13.81cm file 2500x456 aspect file 5.482 shown 0.931 STRETCH | Рисун
+3 media/image7.png 12.86x13.81cm file 597x863 aspect file 0.692 shown 0.931 STRETCH | Рисун
+4 media/image8.png 12.86x13.81cm file 736x398 aspect file 1.849 shown 0.931 STRETCH | Рисун
+5 media/image9.png 12.86x13.81cm file 408x654 aspect file 0.624 shown 0.931 STRETCH | Рисунок
+6 media/image10.png 12.86x13.81cm file 2736x1492 aspect file 1.834 shown 0.931 STRETCH | Рисунок 3.1 – Архитектура программного средства
+7 media/image11.png 12.86x13.81cm file 2118x1179 aspect file 1.796 shown 0.931 STRETCH | Рисунок 3.2 – Диаграмма последовательности приема телеметрии и скоринга сессии
+8 media/image12.png 12.86x13.81cm file 2161x1694 aspect file 1.276 shown 0.931 STRETCH | Рисунок 3.3 – Физическая модель данных
+9 media/image13.png 12.86x13.81cm file 1857x783 aspect file 2.372 shown 0.931 STRETCH | Рисунок 3.4 – Схема навигации экранов
+10 media/image14.png 12.86x13.81cm file 2000x1040 aspect file 1.923 shown 0.931 STRETCH | Рисунок 3.5 – Палитра светлой и тёмной тем
+11 media/image15.png 12.86x13.81cm file 2000x1280 aspect file 1.563 shown 0.931 STRETCH | Рисунок 3.6 – Типографическая шкала и основные компоненты
+12 media/image16.png 12.86x13.81cm file 1440x900 aspect file 1.600 shown 0.931 STRETCH | Рисунок 3.7 – Макет экрана «Каталог»
+13 media/image17.png 12.86x13.81cm file 1440x900 aspect file 1.600 shown 0.931 STRETCH | Рисунок 3.8 – Макет экрана «Оформление заказа»
+14 media/image18.png 12.86x13.81cm file 1440x900 aspect file 1.600 shown 0.931 STRETCH | Рисунок 3.9 – Макет экрана «Аналитика поведения»
+15 media/image19.png 12.86x13.81cm file 1440x1547 aspect file 0.931 shown 0.931 | Рисунок 3.10 – Макет экрана «Тепловая карта и воспроизведение»
+16 media/image20.png 13.04x8.35cm file 1440x900 aspect file 1.600 shown 1.563 STRETCH | Рисунок 3.11 – Макет экрана «Заказы» (администратор)
+17 media/image21.png 13.79x8.83cm file 1400x980 aspect file 1.429 shown 1.562 STRETCH | Рисунок 3.12 – Макеты мобильных версий и тёмной темы
+18 media/image22.png 9.82x13.79cm file 1328x1864 aspect file 0.712 shown 0.712 | Рисунок 3.13 – Алгоритм обнаружения «яростных кликов»
+19 media/image23.png 10.72x13.97cm file 1675x2183 aspect file 0.767 shown 0.767 | Рисунок 3.14 – Алгоритм обработки сессии и скоринга
+20 media/image24.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.1 – Окно входа
+21 media/image25.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.2 – Главная страница магазина
+22 media/image26.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.3 – Каталог товаров
+23 media/image27.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.4 – Карточка товара
+24 media/image28.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.5 – Корзина
+25 media/image29.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.6 – Оформление заказа, шаг «Доставка»
+26 media/image30.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.7 – Мои заказы
+27 media/image31.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.8 – Аналитика поведения
+28 media/image32.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.9 – Карточка сессии
+29 media/image19.png 12.86x13.81cm file 1440x1547 aspect file 0.931 shown 0.931 | Рисунок 5.10 – Тепловая карта и воспроизведение сессии
+30 media/image33.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.11 – ИИ-помощник
+31 media/image34.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.12 – Заказы администратора
+32 media/image35.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.13 – Товары
+33 media/image36.png 12.86x8.04cm file 1440x900 aspect file 1.600 shown 1.600 | Рисунок 5.14 – Пользователи
+--- BACKUP ---
+0 media/image1.png 16.50x6.33cm file 2500x959 aspect file 2.607 shown 2.606 | Рисунок
+1 media/image3.png 16.50x6.33cm file 2500x959 aspect file 2.607 shown 2.606 | Рисунок
+2 media/image5.png 16.50x3.01cm file 2500x456 aspect file 5.482 shown 5.480 | Рисун
+3 media/image7.png 9.41x13.61cm file 597x863 aspect file 0.692 shown 0.692 | Рисун
+4 media/image8.png 12.90x6.98cm file 736x398 aspect file 1.849 shown 1.849 | Рисун
+5 media/image9.png 7.36x11.79cm file 408x654 aspect file 0.624 shown 0.624 | Рисунок
+6 media/image10.png 16.30x8.89cm file 2736x1492 aspect file 1.834 shown 1.834 | Рисунок 3.1 – Архитектура программного средства
+7 media/image11.png 16.30x9.07cm file 2118x1179 aspect file 1.796 shown 1.796 | Рисунок 3.2 – Диаграмма последовательности приема телеметрии и скоринга сессии
+8 media/image12.png 12.51x9.81cm file 2161x1694 aspect file 1.276 shown 1.276 | Рисунок 3.3 – Физическая модель данных
+9 media/image13.png 16.30x6.87cm file 1857x783 aspect file 2.372 shown 2.372 | Рисунок 3.4 – Схема навигации экранов
+10 media/image14.png 16.30x8.48cm file 2000x1040 aspect file 1.923 shown 1.923 | Рисунок 3.5 – Палитра светлой и тёмной тем
+11 media/image15.png 16.30x10.43cm file 2000x1280 aspect file 1.563 shown 1.563 | Рисунок 3.6 – Типографическая шкала и основные компоненты
+12 media/image16.png 12.86x8.23cm file 1440x900 aspect file 1.600 shown 1.562 STRETCH | Рисунок 3.7 – Макет экрана «Каталог»
+13 media/image17.png 13.43x8.59cm file 1440x900 aspect file 1.600 shown 1.563 STRETCH | Рисунок 3.8 – Макет экрана «Оформление заказа»
+14 media/image18.png 14.52x9.30cm file 1440x900 aspect file 1.600 shown 1.563 STRETCH | Рисунок 3.9 – Макет экрана «Аналитика поведения»
+15 media/image19.png 12.15x7.77cm file 1440x900 aspect file 1.600 shown 1.563 STRETCH | Рисунок 3.10 – Макет экрана «Тепловая карта и воспроизведение»
+16 media/image20.png 13.04x8.35cm file 1440x900 aspect file 1.600 shown 1.563 STRETCH | Рисунок 3.11 – Макет экрана «Заказы» (администратор)
+17 media/image21.png 13.79x8.83cm file 1400x980 aspect file 1.429 shown 1.562 STRETCH | Рисунок 3.12 – Макеты мобильных версий и тёмной темы
+18 media/image22.png 9.82x13.79cm file 1328x1864 aspect file 0.712 shown 0.712 | Рисунок 3.13 – Алгоритм обнаружения «яростных кликов»
+19 media/image23.png 10.72x13.97cm file 1675x2183 aspect file 0.767 shown 0.767 | Рисунок 3.14 – Алгоритм обработки сессии и скоринга

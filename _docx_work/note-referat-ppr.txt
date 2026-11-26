@@ -1,0 +1,28 @@
+
+===== P46 Реферат
+PPR <w:pPr><w:jc w:val="center"/><w:rPr><w:rFonts w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:color w:val="000000" w:themeColor="text1"/><w:szCs w:val="24"/><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman" w:cs="Times New Roman"/><w:color w:val="000000" w:themeColor="text1"/><w:szCs w:val="24"/><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P47 Пояснительная записка содержит 100 с., 20 рис., 43 табл., 19 источников, 2 прило
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:cs="Times New Roman"/><w:color w:val="000000"/><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:cs="Times New Roman"/><w:color w:val="000000"/><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P48 Объект разработки – программное средство оценки эффективности воронки оформления
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P49 Цель курсового проекта – спроектировать и разработать программное средство, кото
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P50 В работе выполнен анализ предметной области и аналогов, сформулированы требовани
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P51 Программное средство применяется в учебном и пилотном контуре интернет-магазина:
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr>
+
+===== P52 Ключевые слова: воронка оформления заказа, визуальный анализ, тепловая карта, ин
+PPR <w:pPr><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr>
+RPR <w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr>

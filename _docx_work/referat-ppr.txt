@@ -1,0 +1,60 @@
+
+===== P0 РЕФЕРАТ
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:b/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:b/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P1 
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:b/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:b/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P2 БГУИР КП 6-05-0611-01 012 ПЗ
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P3 
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P4 Концевая, В.Д. Разработка информационной системы йога-студии с возможностью мони
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P5 
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P6 Пояснительная записка 95 с., 50 рис., 17 табл., 10 источников, 3 приложения
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P7 
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P8 ИНФОРМАЦИОННАЯ СИСТЕМА, МОНИТОРИНГ ПОСЕЩАЕМОСТИ И ПОПУЛЯРНОСТИ ЗАНЯТИЙ В ЙОГА-СТ
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P9 
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P10 Цель проектирования: создание аналитического приложения для автоматизации работы
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P11 Методология проведения работы: в ходе разработки использованы принципы объектно-
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P12 Результаты работы: выполнен анализ существующих решений для автоматизации работы
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P13 Система обеспечивает удобный поиск занятий, возможность записи на занятия, а так
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
+
+===== P14 Область применения результатов: веб-приложение может быть использовано йога-студ
+PPR <w:pPr><w:spacing w:line="240" w:lineRule="auto"/><w:ind w:firstLine="709"/><w:jc w:val="both"/><w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr></w:pPr>
+RPR <w:rPr><w:rFonts w:eastAsia="Times New Roman"/><w:color w:val="000000"/><w:kern w:val="0"/><w:lang w:eastAsia="ru-RU"/><w14:ligatures w14:val="none"/></w:rPr>
