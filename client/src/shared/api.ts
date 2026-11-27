@@ -1,4 +1,4 @@
-export const API_URL = import.meta.env.VITE_API_URL ?? "http://localhost:5000";
+export const API_URL = import.meta.env.VITE_API_URL ?? "";
 
 export type Role = "client" | "analyst" | "admin";
 export type User = {
@@ -26,6 +26,12 @@ export function getStoredUser(): User | null {
   } catch {
     return null;
   }
+}
+
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+  if (token) localStorage.setItem(TOKEN_KEY, token);
+  else localStorage.removeItem(TOKEN_KEY);
 }
 
 export function setSession(token: string | null, user: User | null) {

@@ -14,7 +14,7 @@
 
 На Windows для сборки нативных биндингов `tfjs-node` нужны Python и Build Tools. Если биндинги недоступны, ml-service автоматически использует `@tensorflow/tfjs` (JS CPU backend) с тем же API и IO на диск — для курсовой это допустимо; в проде предпочтителен `tfjs-node`.
 
-Общение между узлами — HTTPS/JSON (локально HTTP). ML-сервис слушает только `127.0.0.1` и требует заголовок `X-Service-Key`.
+Общение между узлами — HTTPS/JSON (локально HTTP). При запуске процесса ml-service слушает только `127.0.0.1` и требует заголовок `X-Service-Key`. В Docker Compose этот порт на компьютер не публикуется: сервер ходит в контейнер `ml-service` по внутренней сети.
 
 Паттерны ИИ: Model-as-a-Service, ScoringClient (Anti-Corruption Layer), Asynchronous Inference (`scoring_jobs`), Circuit Breaker + Fallback, Model Versioning, Edge Heuristics (Rage/Dead Click в трекере).
 
@@ -26,85 +26,30 @@ FS = \min\{1;\ \omega_1 C_{rage} + \omega_2 C_{dead} + \omega_3 T_{idle}/T_{tota
 
 \(\omega_1=0{,}20,\ \omega_2=0{,}10,\ \omega_3=0{,}40\) (переменные `FRICTION_W1..W3`). В БД хранится \(0..1\), в UI — **0–100** (\(FS \times 100\)). Порог проблемной сессии: \(FS \ge 0{,}70\).
 
-## Быстрый старт (Windows, без IDE)
+## Быстрый старт (Docker Compose)
 
-### 0. Требования
+Node.js на компьютер ставить не нужно. Нужны Docker Desktop и PowerShell.
 
-- Node.js **22** (для ml-service, tracker, unit-тестов) и Node.js **24** (для server) — через `nvm-windows` или отдельные установки
-- Docker Desktop (PostgreSQL)
-- PowerShell
-
-### 1. База данных
+В каталоге проекта (там, где лежит `docker-compose.yml`):
 
 ```powershell
 Copy-Item .env.example .env
-Copy-Item server\.env.example server\.env
-Copy-Item ml-service\.env.example ml-service\.env
-docker compose up -d postgres
+docker compose up --build -d
 ```
 
-Создайте тестовую БД (для интеграционных тестов):
+Магазин: http://localhost:8090
+
+Демо-пользователи (пароль `Password123!`): `client@demo.local`, `analyst@demo.local`, `admin@demo.local`.
+
+Первая сборка образов занимает несколько минут. Обучение модели идет в контейнере `ml-service` уже после возврата команды; демонстрационные сессии при этом уже содержат вероятность отказа. Состояние: `docker compose ps`. Журналы: `docker compose logs -f ml-service`. Остановка без удаления данных: `docker compose stop`.
+
+Состав: `postgres`, `server` (миграции и начальное наполнение при старте), `worker`, `ml-service`, `ai-service`, `client` (nginx на порту 8090). Порты сервера, модели и помощника на хост не публикуются.
+
+Тестовая база для интеграционных тестов на компьютере:
 
 ```powershell
 docker compose --profile test up -d postgres-test
 ```
-
-### 2. Серверный узел (Node 24)
-
-```powershell
-cd server
-npm install
-npm run migrate
-npm run seed
-npm start
-```
-
-Воркер скоринга (отдельный процесс):
-
-```powershell
-cd server
-npm run worker
-```
-
-Демо-пользователи (пароль `Password123!`): `client@demo.local`, `analyst@demo.local`, `admin@demo.local`.  
-Демо-ключ трекера выводится seed-скриптом.
-
-### 3. Интеллектуальный узел (Node 22)
-
-Обучение модели выполняется на **синтетических** данных (правила поведения; не реальные сессии):
-
-```powershell
-cd ml-service
-npm install
-npm run train
-npm start
-```
-
-Проверка метрик (числа только из прогона, без подстановки):
-
-```powershell
-npm run evaluate
-```
-
-### 4. Трекер
-
-```powershell
-cd tracker
-npm install
-npm run build
-```
-
-Подключение: `<script src="http://127.0.0.1:5000/tracker.js" data-key="..." data-endpoint="http://127.0.0.1:5000/api/v1/collect"></script>`
-
-### 5. Клиент
-
-```powershell
-cd client
-npm install
-npm run dev
-```
-
-Откройте http://localhost:5173
 
 ## Тесты
 

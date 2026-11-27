@@ -13,6 +13,17 @@ async function seed() {
   const pool = createPool();
   await migrate(pool);
 
+  const { rows: existingUsers } = await pool.query(
+    `SELECT 1 FROM users WHERE login = 'admin@demo.local' LIMIT 1`,
+  );
+  if (existingUsers.length) {
+    console.log('Seed skipped: demo users already exist');
+    console.log('Users (password Password123!):');
+    console.log('  client@demo.local / analyst@demo.local / admin@demo.local');
+    await pool.end();
+    return;
+  }
+
   const hash = await bcrypt.hash(DEMO_PASSWORD, 12);
   const users = [
     ['client@demo.local', 'client'],

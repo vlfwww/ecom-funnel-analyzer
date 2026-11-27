@@ -8,7 +8,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
-import { apiFetch } from "../../shared/api";
+import { API_URL, apiFetch } from "../../shared/api";
 import { Button } from "../../shared/ui";
 import { AssistantMarkdown } from "./AssistantMarkdown";
 
@@ -102,7 +102,7 @@ export function AssistantPage() {
         });
       } catch {
         throw new Error(
-          "Нет связи с API (http://localhost:5000). Запустите сервер: cd server → npm start",
+          API_URL ? `Нет связи с API (${API_URL}).` : "Нет связи с API.",
         );
       }
       const data = await res.json().catch(() => ({}));

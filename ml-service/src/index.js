@@ -114,7 +114,8 @@ const thisFile = fileURLToPath(import.meta.url);
 const entry = process.argv[1] ? path.resolve(process.argv[1]) : '';
 if (entry === thisFile || process.env.ML_START === '1') {
   const app = createMlApp();
-  app.listen(PORT, '127.0.0.1', () => {
-    console.log(`ml-service on http://127.0.0.1:${PORT} (bound to localhost only)`);
+  const host = process.env.ML_BIND_HOST || '127.0.0.1';
+  app.listen(PORT, host, () => {
+    console.log(`ml-service on http://${host}:${PORT}`);
   });
 }

@@ -1,0 +1,40 @@
+
+
+===== P 1216 len 1555 =====
+<w:p w14:paraId="0FFD2BC2" w14:textId="77777777" w:rsidR="00644FF7" w:rsidRPr="00105FE0" w:rsidRDefault="00644FF7" w:rsidP="00644FF7"><w:pPr><w:rPr><w:lang w:val="en-US"/></w:rPr></w:pPr><w:r w:rsidRPr="00C24740"><w:rPr><w:i/><w:iCs/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t>HTTPS</w:t></w:r><w:r w:rsidRPr="00105FE0"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t xml:space="preserve">, </w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:i/><w:iCs/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t>REST</w:t></w:r><w:r w:rsidRPr="00105FE0"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t xml:space="preserve">, </w:t></w:r><w:r><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>формат</w:t></w:r><w:r w:rsidRPr="00105FE0"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:i/><w:iCs/><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t>JSON</w:t></w:r><w:r w:rsidRPr="00105FE0"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t xml:space="preserve">, </w:t></w:r><w:r><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>ключ</w:t></w:r><w:r w:rsidRPr="00105FE0"><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr><w:t>сервиса</w:t></w:r></w:p>
+
+
+===== P 1217 len 193 =====
+<w:p w14:paraId="3A243F2A" w14:textId="77777777" w:rsidR="008A606C" w:rsidRPr="00105FE0" w:rsidRDefault="008A606C"><w:pPr><w:rPr><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr></w:pPr></w:p>
+
+
+===== P 1218 len 401 =====
+<w:p w14:paraId="1B97FEF5" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="00B749F9"><w:pPr><w:keepNext/><w:ind w:firstLine="708"/><w:jc w:val="both"/></w:pPr><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>На рисунке 3.1 представлено размещение компонентов программного средства на клиентском, серверном и интеллектуальном узлах с указанием направлений обмена данными.</w:t></w:r></w:p>
+
+
+===== P 1219 len 158 =====
+<w:p w14:paraId="311CC888" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="008A606C"><w:pPr><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr></w:p>
+
+
+===== P 1220 len 1246 =====
+<w:p w14:paraId="3845E6D8" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="00B749F9"><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0" wp14:anchorId="5361B672" wp14:editId="66A126E0"><wp:extent cx="5868000" cy="3199947"/><wp:effectExtent l="19050" t="19050" r="19050" b="19685"/><wp:docPr id="901" name="Рисунок 901"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="901" name="f1.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId17"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="5868000" cy="3199947"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:ln><a:solidFill><a:schemeClr val="tx1"/></a:solidFill></a:ln></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>
+
+
+===== P 1221 len 150 =====
+<w:p w14:paraId="6CB5B359" w14:textId="77777777" w:rsidR="00EF029D" w:rsidRDefault="00EF029D"><w:pPr><w:keepNext/><w:jc w:val="center"/></w:pPr></w:p>
+
+
+===== P 1222 len 249 =====
+<w:p w14:paraId="11AE5718" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="00B749F9"><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>Рисунок 3.1 – Архитектура программного средства</w:t></w:r></w:p>
+
+
+===== P 1223 len 158 =====
+<w:p w14:paraId="684FEDA3" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="008A606C"><w:pPr><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr></w:p>
+
+
+===== P 1224 len 1150 =====
+<w:p w14:paraId="5D5C6FB6" w14:textId="77777777" w:rsidR="008A606C" w:rsidRDefault="00B749F9" w:rsidP="00ED6F45"><w:pPr><w:ind w:firstLine="708"/><w:jc w:val="both"/><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr></w:pPr><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>Как видно из рисунка 3.1, все внешние обращения проходят через единую точку входа серверного узла (</w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:i/><w:iCs/><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>API</w:t></w:r><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:i/><w:iCs/><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>Gateway</w:t></w:r><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>), которая выполняет аутентификацию, ограничение частоты запросов и проверку входных данных.</w:t></w:r><w:r w:rsidR="00ED6F45" w:rsidRPr="00ED6F45"><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r><w:rPr><w:lang w:eastAsia="ru-RU"/></w:rPr><w:t>Интеллектуальный узел доступен только серверной части и недоступен из сети Интернет, что сокращает поверхность атаки.</w:t></w:r></w:p>
+
+
+===== P 2202 len 2085 =====
+<w:p w14:paraId="13B29B19" w14:textId="77777777" w:rsidR="00BB053D" w:rsidRPr="00850B47" w:rsidRDefault="00B2536B"><w:pPr><w:keepNext/><w:keepLines/><w:rPr><w:sz w:val="32"/><w:szCs w:val="24"/><w:lang w:val="en-US"/></w:rPr></w:pPr><w:r w:rsidRPr="00C24740"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:i/><w:iCs/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t>const</w:t></w:r><w:r w:rsidRPr="00850B47"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t xml:space="preserve"> </w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:i/><w:iCs/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t>run</w:t></w:r><w:r w:rsidRPr="00850B47"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t xml:space="preserve"> = (</w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:i/><w:iCs/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t>det</w:t></w:r><w:r w:rsidRPr="00850B47"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t xml:space="preserve">, </w:t></w:r><w:r w:rsidRPr="00C24740"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:i/><w:iCs/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t>clicks</w:t></w:r><w:r w:rsidRPr="00850B47"><w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/><w:sz w:val="20"/><w:szCs w:val="20"/><w:lang w:val="en-US" w:eastAsia="ru-RU"/></w:rPr><w:t>) =&gt;</w:t></w:r></w:p>

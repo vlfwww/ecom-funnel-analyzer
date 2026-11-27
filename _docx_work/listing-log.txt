@@ -1,0 +1,42 @@
+OLD_PAGES 112
+BEFORE B=111 V=112 next=??????????? ??(????????????)?????????? ?
+KEEP tracker/src/detectors.js vis=76 listingPages=2
+KEEP server/src/features.js vis=50 listingPages=3
+KEEP server/src/workers/scoring.js vis=107 listingPages=4
+KEEP ml-service/src/model.js vis=82 listingPages=6
+KEEP ml-service/src/vector.js vis=21 listingPages=6
+KEEP server/src/controllers/collectController.js vis=110 listingPages=8
+KEEP server/src/schema.js vis=27 listingPages=8
+KEEP server/src/breaker.js vis=16 listingPages=9
+KEEP server/src/heatmap.js vis=7 listingPages=9
+KEEP ml-service/src/index.js vis=62 listingPages=10
+SKIP tracker/src/index.js vis=108 wouldBe=12
+SKIP server/src/middleware/auth.js vis=47 wouldBe=11
+SKIP server/src/services/ScoringClient.js vis=68 wouldBe=11
+SKIP server/src/controllers/sessionController.js vis=86 wouldBe=11
+FINAL listingPages=10 B=111 V=121 included=tracker/src/detectors.js | server/src/features.js | server/src/workers/scoring.js | ml-service/src/model.js | ml-service/src/vector.js | server/src/controllers/collectController.js | server/src/schema.js | server/src/breaker.js | server/src/heatmap.js | ml-service/src/index.js
+SAMPLE font=Times New Roman/14 al=3 ind=35.45 left=0 | 
+SAMPLE font=Times New Roman/14 al=3 ind=35.45 left=0 | Файл tracker/src/detectors.js
+SAMPLE font=Times New Roman/14 al=3 ind=35.45 left=0 | 
+SAMPLE font=Courier New/10 al=0 ind=0 left=35.45 | // Детекторы аномалий поведения в браузере (трекер).
+SAMPLE font=Courier New/10 al=0 ind=0 left=35.45 | // Rage Click: >= minClicks кликов в окне windowMs, все в радиусе radi
+SAMPLE font=Courier New/10 al=0 ind=0 left=35.45 | export function createRageDetector({ windowMs = 400, radius = 50, minC
+SAVED_LISTING
+TOC_B [ПРИЛОЖЕНИЕ Б (ОБЯЗАТЕЛЬНОЕ)  ТЕКСТ ПРОГРАММЫ	110]
+TOC_V [ПРИЛОЖЕНИЕ В (ОБЯЗАТЕЛЬНОЕ) ВЕДОМОСТЬ КУРСОВОГО ПРОЕКТА	111]
+TOC numbers B=110 V=111 newV=120
+TOC replace [ПРИЛОЖЕНИЕ В (ОБЯЗАТЕЛЬНОЕ) ВЕДОМОСТЬ КУРСОВОГО ПРОЕКТА	111] -> [ПРИЛОЖЕНИЕ В (ОБЯЗАТЕЛЬНОЕ) ВЕДОМОСТЬ КУРСОВОГО ПРОЕКТА	120]
+TOC_V updated to 120
+NEW_PAGES 121 DELTA 9
+PAGECOUNT_HIT Пояснительная записка :: ПОЯСНИТЕЛЬНАЯ ЗАПИСКА
+PAGECOUNT_HIT Пояснительная записка :: Концевая, В.Д. Проектирование и разработка программного средства оценки эффективности воронки оформления заказа на основе визуального анализа поведения пользователей: пояснительная записка к курсовому проекту / В.Д. Концевая. – Минск: БГУИР, 2026. – 114 с.
+PAGECOUNT 114 -> 121
+PAGECOUNT_HIT Пояснительная записка :: Пояснительная записка 114 с., 34 рис., 43 табл., 13 источников, 2 приложения.
+PAGECOUNT 114 -> 121
+PAGECOUNT_HIT Пояснительная записка :: Пояснительная записка оформлена по положению о курсовом проектировании [1] и СТП 01-2024 [2].
+PAGECOUNT_HIT Концевая :: КОНЦЕВАЯ Вероника Дмитриевна
+PAGECOUNT_HIT Концевая :: Концевая, В.Д. Проектирование и разработка программного средства оценки эффективности воронки оформления заказа на основе визуального анализа поведения пользователей: пояснительная записка к курсовому проекту / В.Д. Концевая. – Минск: БГУИР, 2026. – 121 с.
+PAGECOUNT leave 121 (not near 112)
+PAGECOUNT_HIT Концевая :: Концевая, В.Д. Проектирование и разработка программного средства оценки эффективности воронки оформления заказа на основе визуального анализа поведения пользователей: пояснительная записка к курсовому проекту / В.Д. Концевая. – Минск: БГУИР, 2026. – 121 с.
+PAGECOUNT leave 121 (not near 112)
+SAVED
