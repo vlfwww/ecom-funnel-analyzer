@@ -234,7 +234,7 @@ fs.mkdirSync(outDir, { recursive: true });
   box(ctx, 850, 200, 320, 100, CONTAINER, "JS-трекер", "[Контейнер: JavaScript]");
   box(ctx, 150, 410, 640, 110, CONTAINER, "Серверная часть", "[Контейнер: Node.js 24, Express 5]");
   box(ctx, 850, 405, 320, 120, CONTAINER, "ML-сервис", "[Контейнер: Node.js 22, TensorFlow.js]");
-  cylinder(ctx, 70, 680, 280, 150, "PostgreSQL", "PostgreSQL 18");
+  cylinder(ctx, 70, 680, 280, 150, "PostgreSQL", "PostgreSQL 16");
   box(ctx, 420, 700, 360, 110, CONTAINER, "Сервис помощника", "[Контейнер: Node.js]");
   box(ctx, 1280, 690, 380, 120, EXTERNAL, "Языковая модель", "[Внешняя система]");
 

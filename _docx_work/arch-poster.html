@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Архитектура программного средства</title>
+<style>
+  @page { size: A3 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 420mm;
+    height: 297mm;
+    background: #fff;
+    color: #111;
+    font-family: "Times New Roman", Times, serif;
+  }
+  .sheet {
+    width: 420mm;
+    height: 297mm;
+    padding: 8mm 10mm 7mm;
+    display: flex;
+    flex-direction: column;
+  }
+  h1 {
+    margin: 0 0 3mm;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18pt;
+    font-weight: bold;
+    font-style: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .top {
+    height: 132mm;
+    display: grid;
+    grid-template-columns: 1fr 1.16fr;
+    gap: 6mm;
+  }
+  .bottom {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 1mm;
+  }
+  .cell {
+    min-width: 0;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .cap {
+    margin-top: 1.4mm;
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 13pt;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.15;
+  }
+  svg text { font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Архитектура программного средства</h1>
+
+  <div class="top">
+    <div class="cell">
+      <div class="stage">
+        <svg width="184mm" height="112mm" viewBox="0 0 184 112">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" markerWidth="2.6" markerHeight="2.6" refX="8.5" refY="5" orient="auto">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#5C5C5C"/>
+            </marker>
+          </defs>
+          <line x1="32" y1="19" x2="62" y2="40" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr)"/>
+          <line x1="92" y1="19" x2="92" y2="40" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr)"/>
+          <line x1="152" y1="19" x2="122" y2="40" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr)"/>
+          <line x1="92" y1="60" x2="92" y2="78" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr)"/>
+
+          <rect x="4" y="3" width="56" height="16" rx="1.8" fill="#08427B"/>
+          <text x="32" y="9.6" text-anchor="middle" font-size="3.7" font-weight="bold" fill="#fff">Покупатель</text>
+          <text x="32" y="14.6" text-anchor="middle" font-size="2.9" fill="#fff">[Человек] роль client</text>
+
+          <rect x="64" y="3" width="56" height="16" rx="1.8" fill="#08427B"/>
+          <text x="92" y="9.6" text-anchor="middle" font-size="3.7" font-weight="bold" fill="#fff">Аналитик</text>
+          <text x="92" y="14.6" text-anchor="middle" font-size="2.9" fill="#fff">[Человек] роль analyst</text>
+
+          <rect x="124" y="3" width="56" height="16" rx="1.8" fill="#08427B"/>
+          <text x="152" y="9.6" text-anchor="middle" font-size="3.7" font-weight="bold" fill="#fff">Администратор</text>
+          <text x="152" y="14.6" text-anchor="middle" font-size="2.9" fill="#fff">[Человек] роль admin</text>
+
+          <rect x="22" y="40" width="140" height="20" rx="1.8" fill="#08427B"/>
+          <text x="92" y="48" text-anchor="middle" font-size="3.7" font-weight="bold" fill="#fff">Программное средство</text>
+          <text x="92" y="54" text-anchor="middle" font-size="2.9" fill="#fff">[Программная система] оценка воронки оформления заказа</text>
+
+          <rect x="42" y="78" width="100" height="16" rx="1.8" fill="#8C8C8C"/>
+          <text x="92" y="84.6" text-anchor="middle" font-size="3.7" font-weight="bold" fill="#fff">Языковая модель</text>
+          <text x="92" y="89.6" text-anchor="middle" font-size="2.9" fill="#fff">[Внешняя система] провайдер, по настройке</text>
+
+          <text x="40" y="30" text-anchor="middle" font-size="2.8" fill="#222">оформляет заказ,</text>
+          <text x="40" y="33.4" text-anchor="middle" font-size="2.8" fill="#222">порождает события</text>
+          <text x="112" y="28" text-anchor="middle" font-size="2.8" fill="#222">смотрит сессии,</text>
+          <text x="112" y="31.4" text-anchor="middle" font-size="2.8" fill="#222">карты и прогноз</text>
+          <text x="150" y="33" text-anchor="middle" font-size="2.8" fill="#222">учетные записи,</text>
+          <text x="150" y="36.4" text-anchor="middle" font-size="2.8" fill="#222">товары, заказы</text>
+          <text x="128" y="68" text-anchor="middle" font-size="2.8" fill="#222">агрегаты аналитики, HTTPS,</text>
+          <text x="128" y="71.4" text-anchor="middle" font-size="2.8" fill="#222">необязательно</text>
+
+          <rect x="4" y="102" width="5" height="3.2" rx="0.5" fill="#08427B"/>
+          <text x="11" y="104.7" font-size="2.9" fill="#222">человек и система</text>
+          <rect x="58" y="102" width="5" height="3.2" rx="0.5" fill="#8C8C8C"/>
+          <text x="65" y="104.7" font-size="2.9" fill="#222">внешняя система</text>
+        </svg>
+      </div>
+      <div class="cap">Рисунок 3 – Контекстный уровень модели C4</div>
+    </div>
+
+    <div class="cell">
+      <div class="stage">
+        <svg width="214mm" height="116mm" viewBox="0 0 214 116">
+          <defs>
+            <marker id="arr2" viewBox="0 0 10 10" markerWidth="2.4" markerHeight="2.4" refX="8.5" refY="5" orient="auto">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#5C5C5C"/>
+            </marker>
+          </defs>
+          <rect x="2" y="16" width="168" height="88" rx="2.4" fill="none" stroke="#08427B" stroke-width="0.45" stroke-dasharray="2.2 1.5"/>
+
+          <line x1="26" y1="13" x2="30" y2="21" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="76" y1="13" x2="82" y2="21" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="130" y1="13" x2="96" y2="21" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="30" y1="36" x2="40" y2="47" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="84" y1="36" x2="60" y2="47" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="140" y1="36" x2="90" y2="47" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="90" y1="54" x2="116" y2="52" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="36" y1="63" x2="26" y2="76" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="64" y1="63" x2="78" y2="74" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+          <line x1="110" y1="84" x2="174" y2="78" stroke="#5C5C5C" stroke-width="0.35" marker-end="url(#arr2)"/>
+
+          <rect x="4" y="1" width="44" height="12" rx="1.6" fill="#08427B"/>
+          <text x="26" y="6.2" text-anchor="middle" font-size="3.4" font-weight="bold" fill="#fff">Покупатель</text>
+          <text x="26" y="10.2" text-anchor="middle" font-size="2.6" fill="#fff">[Человек]</text>
+
+          <rect x="54" y="1" width="44" height="12" rx="1.6" fill="#08427B"/>
+          <text x="76" y="6.2" text-anchor="middle" font-size="3.4" font-weight="bold" fill="#fff">Аналитик</text>
+          <text x="76" y="10.2" text-anchor="middle" font-size="2.6" fill="#fff">[Человек]</text>
+
+          <rect x="104" y="1" width="52" height="12" rx="1.6" fill="#08427B"/>
+          <text x="130" y="6.2" text-anchor="middle" font-size="3.4" font-weight="bold" fill="#fff">Администратор</text>
+          <text x="130" y="10.2" text-anchor="middle" font-size="2.6" fill="#fff">[Человек]</text>
+
+          <rect x="6" y="21" width="48" height="15" rx="1.6" fill="#1168BD"/>
+          <text x="30" y="27" text-anchor="middle" font-size="3.3" font-weight="bold" fill="#fff">Интернет-магазин</text>
+          <text x="30" y="31.6" text-anchor="middle" font-size="2.6" fill="#fff">[Контейнер: React 19]</text>
+
+          <rect x="58" y="21" width="52" height="15" rx="1.6" fill="#1168BD"/>
+          <text x="84" y="27" text-anchor="middle" font-size="3.3" font-weight="bold" fill="#fff">Кабинет аналитика</text>
+          <text x="84" y="31.6" text-anchor="middle" font-size="2.6" fill="#fff">[Контейнер: React 19]</text>
+
+          <rect x="116" y="21" width="50" height="15" rx="1.6" fill="#1168BD"/>
+          <text x="141" y="27" text-anchor="middle" font-size="3.3" font-weight="bold" fill="#fff">JS-трекер</text>
+          <text x="141" y="31.6" text-anchor="middle" font-size="2.6" fill="#fff">[Контейнер: JavaScript]</text>
+
+          <rect x="14" y="47" width="76" height="16" rx="1.6" fill="#1168BD"/>
+          <text x="52" y="53.2" text-anchor="middle" font-size="3.4" font-weight="bold" fill="#fff">Серверная часть</text>
+          <text x="52" y="58.2" text-anchor="middle" font-size="2.5" fill="#fff">[Контейнер: Node.js 24, Express 5]</text>
+
+          <rect x="116" y="44" width="50" height="18" rx="1.6" fill="#1168BD"/>
+          <text x="141" y="50.6" text-anchor="middle" font-size="3.3" font-weight="bold" fill="#fff">ML-сервис</text>
+          <text x="141" y="55" text-anchor="middle" font-size="2.35" fill="#fff">[Контейнер: Node.js 22,</text>
+          <text x="141" y="58.2" text-anchor="middle" font-size="2.35" fill="#fff">TensorFlow.js]</text>
+
+          <path d="M8,78 L8,94 A18,4.2 0 0 0 44,94 L44,78 A18,4.2 0 0 1 8,78 Z" fill="#1168BD" stroke="#06315C" stroke-width="0.3"/>
+          <ellipse cx="26" cy="78" rx="18" ry="4.2" fill="#1168BD" stroke="#06315C" stroke-width="0.3"/>
+          <text x="26" y="86" text-anchor="middle" font-size="3.2" font-weight="bold" fill="#fff">PostgreSQL</text>
+          <text x="26" y="90.2" text-anchor="middle" font-size="2.5" fill="#fff">PostgreSQL 18</text>
+
+          <rect x="54" y="74" width="56" height="16" rx="1.6" fill="#1168BD"/>
+          <text x="82" y="80.2" text-anchor="middle" font-size="3.3" font-weight="bold" fill="#fff">Сервис помощника</text>
+          <text x="82" y="85.2" text-anchor="middle" font-size="2.6" fill="#fff">[Контейнер: Node.js]</text>
+
+          <rect x="174" y="68" width="38" height="20" rx="1.6" fill="#8C8C8C"/>
+          <text x="193" y="76" text-anchor="middle" font-size="3.1" font-weight="bold" fill="#fff">Языковая</text>
+          <text x="193" y="80" text-anchor="middle" font-size="3.1" font-weight="bold" fill="#fff">модель</text>
+          <text x="193" y="84.4" text-anchor="middle" font-size="2.4" fill="#fff">[Внешняя система]</text>
+
+          <text x="16" y="18.2" text-anchor="middle" font-size="2.5" fill="#222">HTTPS</text>
+          <text x="64" y="18.2" text-anchor="middle" font-size="2.5" fill="#222">HTTPS, JWT</text>
+          <rect x="108" y="36.4" width="32" height="3.6" fill="#fff"/>
+          <text x="124" y="39.2" text-anchor="middle" font-size="2.5" fill="#222">ключ проекта, JSON</text>
+          <rect x="91" y="46.4" width="24" height="3.6" fill="#fff"/>
+          <text x="103" y="49.2" text-anchor="middle" font-size="2.5" fill="#222">ключ сервиса</text>
+          <text x="30" y="68" text-anchor="middle" font-size="2.5" fill="#222">SQL</text>
+          <text x="62" y="70" text-anchor="middle" font-size="2.5" fill="#222">агрегаты</text>
+          <text x="142" y="86" text-anchor="middle" font-size="2.5" fill="#222">если задан ключ</text>
+
+          <rect x="6" y="108.5" width="4.6" height="3" rx="0.4" fill="#08427B"/>
+          <text x="12" y="111.1" font-size="2.6" fill="#222">человек</text>
+          <rect x="36" y="108.5" width="4.6" height="3" rx="0.4" fill="#1168BD"/>
+          <text x="42" y="111.1" font-size="2.6" fill="#222">контейнер</text>
+          <ellipse cx="78" cy="110" rx="3.2" ry="1.8" fill="#1168BD"/>
+          <text x="83" y="111.1" font-size="2.6" fill="#222">база данных</text>
+          <rect x="116" y="108.5" width="4.6" height="3" rx="0.4" fill="#8C8C8C"/>
+          <text x="122" y="111.1" font-size="2.6" fill="#222">внешняя система</text>
+        </svg>
+      </div>
+      <div class="cap">Рисунок 4 – Контейнерный уровень модели C4</div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="stage">
+      <svg width="398mm" height="118mm" viewBox="0 0 398 118">
+        <defs>
+          <marker id="arr3" viewBox="0 0 10 10" markerWidth="2.8" markerHeight="2.8" refX="8.5" refY="5" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#5C5C5C"/>
+          </marker>
+        </defs>
+        <text x="8" y="5.2" font-size="3.8" font-weight="bold" fill="#08427B">Серверная часть    [Контейнер: Node.js 24, Express 5]</text>
+        <rect x="4" y="8" width="248" height="106" rx="2.6" fill="none" stroke="#08427B" stroke-width="0.45" stroke-dasharray="2.4 1.6"/>
+
+        <line x1="188" y1="28" x2="188" y2="36" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr3)"/>
+        <line x1="246" y1="22" x2="274" y2="22" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr3)"/>
+        <line x1="246" y1="48" x2="274" y2="50" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr3)"/>
+        <line x1="246" y1="94" x2="274" y2="76" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr3)"/>
+        <line x1="334" y1="84" x2="334" y2="92" stroke="#5C5C5C" stroke-width="0.4" marker-end="url(#arr3)"/>
+
+        <g fill="#85BBF0" stroke="#5E97D0" stroke-width="0.35">
+          <rect x="10" y="14" width="114" height="16" rx="1.6"/>
+          <rect x="10" y="34" width="114" height="16" rx="1.6"/>
+          <rect x="10" y="54" width="114" height="16" rx="1.6"/>
+          <rect x="10" y="74" width="114" height="16" rx="1.6"/>
+          <rect x="10" y="94" width="114" height="16" rx="1.6"/>
+          <rect x="132" y="14" width="112" height="16" rx="1.6"/>
+          <rect x="132" y="36" width="112" height="16" rx="1.6"/>
+          <rect x="132" y="60" width="112" height="16" rx="1.6"/>
+          <rect x="132" y="86" width="112" height="16" rx="1.6"/>
+        </g>
+        <g fill="#0B3A66" text-anchor="middle">
+          <text x="67" y="20.4" font-size="3.5" font-weight="bold">Проверка доступа и схемы</text>
+          <text x="67" y="25.2" font-size="2.8">JWT, ключ проекта, zod, частота</text>
+          <text x="67" y="40.4" font-size="3.5" font-weight="bold">Модуль авторизации</text>
+          <text x="67" y="45.2" font-size="2.8">регистрация, bcrypt, выдача JWT</text>
+          <text x="67" y="60.4" font-size="3.5" font-weight="bold">Модуль проектов и магазина</text>
+          <text x="67" y="65.2" font-size="2.8">проекты, каталог, заказы</text>
+          <text x="67" y="80.4" font-size="3.5" font-weight="bold">Сборщик телеметрии</text>
+          <text x="67" y="85.2" font-size="2.8">прием пакета, запись, очередь</text>
+          <text x="67" y="100.4" font-size="3.5" font-weight="bold">Сервис тепловых карт</text>
+          <text x="67" y="105.2" font-size="2.8">нормализация координат кликов</text>
+
+          <text x="188" y="20.4" font-size="3.5" font-weight="bold">Фоновый обработчик</text>
+          <text x="188" y="25.2" font-size="2.8">признаки и индекс фрустрации</text>
+          <text x="188" y="42.4" font-size="3.5" font-weight="bold">ScoringClient</text>
+          <text x="188" y="47.2" font-size="2.8">адаптер контракта ML-сервиса</text>
+          <text x="188" y="66.4" font-size="3.5" font-weight="bold">Размыкатель цепи</text>
+          <text x="188" y="71.2" font-size="2.8">5 сбоев, пауза 30 с, резерв</text>
+          <text x="188" y="92.4" font-size="3.5" font-weight="bold">Контроллер помощника</text>
+          <text x="188" y="97.2" font-size="2.8">только агрегаты, без сырых событий</text>
+        </g>
+
+        <path d="M278,14 L278,32 A26,5 0 0 0 330,32 L330,14 A26,5 0 0 1 278,14 Z" fill="#1168BD" stroke="#06315C" stroke-width="0.3"/>
+        <ellipse cx="304" cy="14" rx="26" ry="5" fill="#1168BD" stroke="#06315C" stroke-width="0.3"/>
+        <text x="304" y="23" text-anchor="middle" font-size="3.6" font-weight="bold" fill="#fff">PostgreSQL</text>
+        <text x="304" y="27.6" text-anchor="middle" font-size="2.7" fill="#fff">[Контейнер]</text>
+
+        <rect x="274" y="42" width="116" height="16" rx="1.6" fill="#1168BD"/>
+        <text x="332" y="48.4" text-anchor="middle" font-size="3.6" font-weight="bold" fill="#fff">ML-сервис</text>
+        <text x="332" y="53.4" text-anchor="middle" font-size="2.7" fill="#fff">[Контейнер: TensorFlow.js]</text>
+
+        <rect x="274" y="68" width="116" height="16" rx="1.6" fill="#1168BD"/>
+        <text x="332" y="74.4" text-anchor="middle" font-size="3.6" font-weight="bold" fill="#fff">Сервис помощника</text>
+        <text x="332" y="79.4" text-anchor="middle" font-size="2.7" fill="#fff">[Контейнер: Node.js]</text>
+
+        <rect x="274" y="92" width="116" height="16" rx="1.6" fill="#8C8C8C"/>
+        <text x="332" y="98.4" text-anchor="middle" font-size="3.6" font-weight="bold" fill="#fff">Языковая модель</text>
+        <text x="332" y="103.4" text-anchor="middle" font-size="2.7" fill="#fff">[Внешняя система]</text>
+
+        <rect x="254" y="14.6" width="12" height="3.6" fill="#fff"/>
+        <text x="260" y="17.4" text-anchor="middle" font-size="2.7" fill="#222">SQL</text>
+        <rect x="247" y="37.2" width="26" height="3.8" fill="#fff"/>
+        <text x="260" y="40.2" text-anchor="middle" font-size="2.7" fill="#222">POST /v1/predict</text>
+        <rect x="246" y="77.6" width="20" height="3.6" fill="#fff"/>
+        <text x="256" y="80.4" text-anchor="middle" font-size="2.7" fill="#222">агрегаты</text>
+      </svg>
+    </div>
+    <div class="cap">Рисунок 5 – Компонентный уровень модели C4 (серверная часть)</div>
+  </div>
+</div>
+</body>
+</html>

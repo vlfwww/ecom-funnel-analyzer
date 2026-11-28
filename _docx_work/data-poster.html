@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>Схема модели данных</title>
+<style>
+  @page { size: A3 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 420mm;
+    height: 297mm;
+    background: #fff;
+    color: #111;
+    font-family: "Times New Roman", Times, serif;
+  }
+  .sheet {
+    width: 420mm;
+    height: 297mm;
+    padding: 4mm 5mm 3mm;
+    display: flex;
+    flex-direction: column;
+  }
+  h1 {
+    margin: 0 0 1mm;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 18pt;
+    font-weight: bold;
+    font-style: normal;
+    text-align: center;
+    line-height: 1.1;
+  }
+  .pair {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6mm;
+  }
+  .block {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .stage {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  svg { width: 100%; height: 100%; }
+  .cap {
+    margin-top: 0.3mm;
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 13pt;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.1;
+  }
+  svg text { font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>Схема модели данных</h1>
+  <div class="pair">
+    <div class="block">
+      <div class="stage">
+        <svg id="logic" viewBox="0 0 404 258"></svg>
+      </div>
+      <div class="cap">Рисунок 6 – Логическая модель данных</div>
+    </div>
+    <div class="block">
+      <div class="stage">
+        <svg id="fig" viewBox="0 0 404 258"></svg>
+      </div>
+      <div class="cap">Рисунок 7 – Физическая модель данных</div>
+    </div>
+  </div>
+</div>
+<script>
+const svg = document.getElementById("fig");
+const NS = "http://www.w3.org/2000/svg";
+const nodes = [];
+function el(name, attrs, text) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = text;
+  nodes.push(n);
+  return n;
+}
+function flush() {
+  for (const n of nodes) svg.appendChild(n);
+}
+
+const LINE = 4.45;
+const HEADER = 6.4;
+function boxH(n) { return HEADER + n * LINE; }
+
+const geom = {};
+function entity(id, x, y, w, title, rows) {
+  const h = boxH(rows.length);
+  geom[id] = { x, y, w, h, cx: x + w / 2, cy: y + h / 2, r: x + w, b: y + h };
+  const start = nodes.length;
+  el("rect", { x, y, width: w, height: h, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 0.32 });
+  el("rect", { x, y, width: w, height: HEADER, fill: "#e4e4e4", stroke: "#1a1a1a", "stroke-width": 0.32 });
+  el("text", {
+    x: x + w / 2, y: y + 4.45, "text-anchor": "middle",
+    "font-size": 3.7, "font-weight": "bold", fill: "#111"
+  }, title);
+  rows.forEach((r, i) => {
+    const yy = y + HEADER + (i + 0.74) * LINE;
+    el("text", { x: x + 1.2, y: yy, "font-size": 2.55, "font-weight": "bold", fill: "#111" }, r[0]);
+    el("text", { x: x + 14.6, y: yy, "font-size": 3.35, fill: "#111" }, r[1]);
+    el("text", { x: x + w - 1.3, y: yy, "text-anchor": "end", "font-size": 3.2, fill: "#111" }, r[2]);
+  });
+  geom[id].draw = nodes.splice(start);
+  return geom[id];
+}
+
+const W = 108;
+const X = [16, 142, 268];
+const Y = [5, 74, 134, 196];
+
+entity("users", X[0], Y[0], W, "users", [
+  ["PK", "id", "BIGSERIAL"],
+  ["", "login", "VARCHAR(64) UQ"],
+  ["", "password_hash", "VARCHAR(100)"],
+  ["", "role", "TEXT"],
+  ["", "first_name", "VARCHAR(64)"],
+  ["", "last_name", "VARCHAR(64)"],
+  ["", "email", "VARCHAR(128) UQ"],
+  ["", "phone", "VARCHAR(32)"],
+  ["", "address", "TEXT"],
+  ["", "avatar_url", "TEXT"],
+  ["", "created_at", "TIMESTAMPTZ"],
+]);
+entity("projects", X[1], Y[0], W, "projects", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "user_id", "BIGINT"],
+  ["", "domain", "TEXT"],
+  ["", "api_key_hash", "CHAR(64) UQ"],
+  ["", "status", "TEXT"],
+  ["", "created_at", "TIMESTAMPTZ"],
+]);
+entity("heatmaps", X[2], Y[0], W, "heatmaps", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "project_id", "BIGINT"],
+  ["", "page_url", "TEXT"],
+  ["", "type", "TEXT"],
+  ["", "screenshot_path", "TEXT"],
+  ["", "created_at", "TIMESTAMPTZ"],
+]);
+entity("products", X[0], Y[1], W, "products", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "project_id", "BIGINT"],
+  ["", "title", "TEXT"],
+  ["", "price", "NUMERIC(12,2)"],
+  ["", "stock", "INTEGER"],
+  ["", "category", "TEXT"],
+  ["", "image_url", "TEXT"],
+  ["", "created_at", "TIMESTAMPTZ"],
+  ["", "archived_at", "TIMESTAMPTZ"],
+]);
+entity("sessions", X[1], Y[1], W, "sessions", [
+  ["PK", "id", "UUID"],
+  ["FK", "project_id", "BIGINT"],
+  ["FK", "user_id", "BIGINT NULL"],
+  ["", "user_agent", "TEXT"],
+  ["", "device_type", "TEXT"],
+  ["", "started_at", "TIMESTAMPTZ"],
+  ["", "ended_at", "TIMESTAMPTZ"],
+  ["", "outcome", "TEXT"],
+  ["", "is_demo", "BOOLEAN"],
+]);
+entity("telemetry", X[2], Y[1], W, "telemetry_batches", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "session_id", "UUID"],
+  ["", "seq", "INTEGER"],
+  ["", "payload", "JSONB"],
+  ["", "received_at", "TIMESTAMPTZ"],
+  ["UQ", "session_id, seq", ""],
+]);
+entity("orders", X[0], Y[2], W, "orders", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "session_id", "UUID"],
+  ["FK", "user_id", "BIGINT NULL"],
+  ["", "total", "NUMERIC(12,2)"],
+  ["", "status", "TEXT"],
+  ["", "customer_name", "TEXT"],
+  ["", "phone", "TEXT"],
+  ["", "address", "TEXT"],
+  ["", "created_at", "TIMESTAMPTZ"],
+]);
+entity("items", X[1], Y[2], W, "order_items", [
+  ["PK FK", "order_id", "BIGINT"],
+  ["PK FK", "product_id", "BIGINT"],
+  ["", "quantity", "INTEGER"],
+  ["", "unit_price", "NUMERIC(12,2)"],
+]);
+entity("history", X[2], Y[2], W, "order_status_history", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK", "order_id", "BIGINT"],
+  ["", "status", "TEXT"],
+  ["FK", "changed_by", "BIGINT NULL"],
+  ["", "changed_at", "TIMESTAMPTZ"],
+]);
+entity("features", X[0], Y[3], W, "session_features", [
+  ["PK FK", "session_id", "UUID"],
+  ["", "clicks", "INTEGER"],
+  ["", "rage_clicks", "INTEGER"],
+  ["", "dead_clicks", "INTEGER"],
+  ["", "idle_ms", "INTEGER"],
+  ["", "scroll_depth", "REAL"],
+  ["", "mouse_path_px", "REAL"],
+  ["", "field_revisits", "INTEGER"],
+  ["", "funnel_step", "SMALLINT"],
+  ["", "updated_at", "TIMESTAMPTZ"],
+]);
+entity("results", X[1], Y[3], W, "scoring_results", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK UQ", "session_id", "UUID"],
+  ["", "friction_score", "REAL"],
+  ["", "p_abandon", "REAL NULL"],
+  ["", "model_version", "TEXT"],
+  ["", "status", "TEXT"],
+  ["", "scored_at", "TIMESTAMPTZ"],
+  ["", "importances", "JSONB"],
+]);
+entity("jobs", X[2], Y[3], W, "scoring_jobs", [
+  ["PK", "id", "BIGSERIAL"],
+  ["FK UQ", "session_id", "UUID"],
+  ["", "state", "TEXT"],
+  ["", "attempts", "INTEGER"],
+  ["", "next_attempt_at", "TIMESTAMPTZ"],
+]);
+
+function line(pts, dash) {
+  el("polyline", {
+    points: pts.map((p) => p.join(",")).join(" "),
+    fill: "none", stroke: "#222", "stroke-width": 0.38,
+    "stroke-dasharray": dash ? "1.5 1.05" : "none"
+  });
+}
+function tag(x, y, text) {
+  const w = Math.max(4.2, text.length * 1.85 + 1.4);
+  el("rect", { x: x - w / 2, y: y - 2.15, width: w, height: 3.15, fill: "#fff" });
+  el("text", {
+    x, y: y + 0.7, "text-anchor": "middle", "font-size": 2.85, "font-weight": "bold", fill: "#111"
+  }, text);
+}
+function crow(x, y, dir) {
+  const s = 2.05;
+  const segs = {
+    l: [[x, y - s, x - s, y], [x, y, x - s, y], [x, y + s, x - s, y]],
+    r: [[x, y - s, x + s, y], [x, y, x + s, y], [x, y + s, x + s, y]],
+    t: [[x - s, y, x, y - s], [x, y, x, y - s], [x + s, y, x, y - s]],
+    b: [[x - s, y, x, y + s], [x, y, x, y + s], [x + s, y, x, y + s]],
+  };
+  for (const [x1, y1, x2, y2] of segs[dir]) {
+    el("line", { x1, y1, x2, y2, stroke: "#222", "stroke-width": 0.32 });
+  }
+}
+function bar(x, y, dir) {
+  const s = 2.15;
+  if (dir === "l" || dir === "r") {
+    el("line", { x1: x, y1: y - s, x2: x, y2: y + s, stroke: "#222", "stroke-width": 0.48 });
+  } else {
+    el("line", { x1: x - s, y1: y, x2: x + s, y2: y, stroke: "#222", "stroke-width": 0.48 });
+  }
+}
+function end(x, y, dir, card) {
+  if (card === "N") crow(x, y, dir);
+  else bar(x, y, dir);
+}
+
+const u = geom.users, p = geom.projects, h = geom.heatmaps;
+const pr = geom.products, s = geom.sessions, t = geom.telemetry;
+const o = geom.orders, it = geom.items, hi = geom.history;
+
+line([[u.r, 22], [p.x, 22]]);
+end(u.r + 0.7, 22, "r", "1");
+end(p.x - 0.7, 22, "l", "N");
+tag(u.r + 5.2, 18.6, "1");
+tag(p.x - 5.2, 18.6, "N");
+
+line([[p.r, 22], [h.x, 22]]);
+end(p.r + 0.7, 22, "r", "1");
+end(h.x - 0.7, 22, "l", "N");
+tag(p.r + 5, 18.6, "1");
+tag(h.x - 5, 18.6, "N");
+
+line([[p.cx, p.b], [p.cx, s.y]]);
+end(p.cx, p.b + 0.7, "b", "1");
+end(s.cx, s.y - 0.7, "t", "N");
+tag(p.cx + 4.2, p.b + 5.2, "1");
+tag(s.cx + 4.2, s.y - 3.6, "N");
+
+line([[160, p.b], [160, 66.5], [pr.cx, 66.5], [pr.cx, pr.y]]);
+end(160, p.b + 0.7, "b", "1");
+end(pr.cx, pr.y - 0.7, "t", "N");
+tag(156, p.b + 5, "1");
+tag(pr.cx + 4.2, pr.y - 3.5, "N");
+
+line([[40, u.b], [40, 63], [131, 63], [131, 96], [s.x, 96]], true);
+end(40, u.b + 0.7, "b", "1");
+end(s.x - 0.7, 96, "l", "N");
+tag(46, 66.2, "1");
+tag(s.x - 7.2, 93.2, "N");
+tag(108, 63, "user_id");
+
+line([[s.r, 90], [t.x, 90]]);
+end(s.r + 0.7, 90, "r", "1");
+end(t.x - 0.7, 90, "l", "N");
+tag(s.r + 5, 86.6, "1");
+tag(t.x - 5, 86.6, "N");
+
+line([[175, s.b], [175, 126], [o.cx, 126], [o.cx, o.y]]);
+end(175, s.b + 0.7, "b", "1");
+end(o.cx, o.y - 0.7, "t", "N");
+tag(171, s.b + 4.6, "1");
+tag(o.cx + 4.4, o.y - 3.5, "N");
+
+line([[o.r, 148], [it.x, 148]]);
+end(o.r + 0.7, 148, "r", "1");
+end(it.x - 0.7, 148, "l", "N");
+tag(o.r + 5, 144.6, "1");
+tag(it.x - 5, 144.6, "N");
+
+line([[90, o.b], [90, 186], [300, 186], [300, hi.b]]);
+end(90, o.b + 0.7, "b", "1");
+end(300, hi.b + 0.7, "b", "N");
+tag(86, o.b + 4.6, "1");
+tag(292, hi.b + 4.4, "N");
+
+line([[pr.r, 102], [131, 102], [131, 140], [it.x, 140]]);
+end(pr.r + 0.7, 102, "r", "1");
+end(it.x - 0.7, 140, "l", "N");
+tag(pr.r + 5.4, 98.2, "1");
+tag(131, 136.2, "N");
+
+line([[220, s.b], [220, 126], [392, 126], [392, 188], [68, 188], [68, geom.features.y]]);
+line([[194, 188], [194, geom.results.y]]);
+line([[320, 188], [320, geom.jobs.y]]);
+end(220, s.b + 0.7, "b", "1");
+end(68, geom.features.y - 0.7, "t", "1");
+end(194, geom.results.y - 0.7, "t", "1");
+end(320, geom.jobs.y - 0.7, "t", "1");
+tag(216, s.b + 4.8, "1");
+tag(74, geom.features.y - 3.4, "1");
+tag(200, geom.results.y - 3.4, "1");
+tag(326, geom.jobs.y - 3.4, "1");
+
+line([[u.x, 42], [6, 42], [6, 156], [o.x, 156]], true);
+end(u.x - 0.7, 42, "l", "1");
+end(o.x - 0.7, 156, "l", "N");
+tag(u.x - 4.6, 38.4, "1");
+tag(o.x - 5, 152.4, "N");
+tag(8.5, 118, "user_id");
+
+line([[u.cx, u.y], [u.cx, 1.6], [396, 1.6], [396, 146], [hi.r, 146]], true);
+end(u.cx, u.y - 0.7, "t", "1");
+end(hi.r + 0.7, 146, "r", "N");
+tag(u.cx + 6.4, 3.15, "1");
+tag(hi.r + 6, 142.2, "N");
+tag(386, 28, "changed_by");
+
+el("text", {
+  x: 202, y: 255.2, "text-anchor": "middle", "font-size": 3.05, fill: "#111"
+}, "Сплошная линия — обязательная связь. Пунктир — ссылка на users, ON DELETE SET NULL. RESTRICT — товар не удаляется, пока на него ссылается позиция заказа.");
+
+for (const id of Object.keys(geom)) nodes.push(...geom[id].draw);
+flush();
+document.title = "ready";
+</script>
+<script>
+(function () {
+  const svg = document.getElementById("logic");
+  const NS = "http://www.w3.org/2000/svg";
+  const nodes = [];
+  function el(name, attrs, text) {
+    const n = document.createElementNS(NS, name);
+    for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+    if (text != null) n.textContent = text;
+    nodes.push(n);
+    return n;
+  }
+  const LINE = 4.45;
+  const HEADER = 6.4;
+  const geom = {};
+  function entity(id, x, y, w, title, rows) {
+    const h = HEADER + rows.length * LINE;
+    geom[id] = { x, y, w, h, cx: x + w / 2, cy: y + h / 2, r: x + w, b: y + h };
+    const start = nodes.length;
+    el("rect", { x, y, width: w, height: h, fill: "#fff", stroke: "#1a1a1a", "stroke-width": 0.32 });
+    el("rect", { x, y, width: w, height: HEADER, fill: "#e4e4e4", stroke: "#1a1a1a", "stroke-width": 0.32 });
+    el("text", {
+      x: x + w / 2, y: y + 4.45, "text-anchor": "middle",
+      "font-size": 3.7, "font-weight": "bold", fill: "#111"
+    }, title);
+    rows.forEach((name, i) => {
+      const yy = y + HEADER + (i + 0.74) * LINE;
+      el("text", { x: x + 3.2, y: yy, "font-size": 3.45, fill: "#111" }, name);
+    });
+    geom[id].draw = nodes.splice(start);
+  }
+  const W = 108;
+  const X = [16, 142, 268];
+  const Y = [5, 74, 134, 196];
+  entity("users", X[0], Y[0], W, "Пользователь", [
+    "Код пользователя", "Логин", "Пароль", "Роль", "Имя", "Фамилия",
+    "Почта", "Телефон", "Адрес", "Фотография профиля", "Дата регистрации"
+  ]);
+  entity("projects", X[1], Y[0], W, "Проект", [
+    "Код проекта", "Код пользователя", "Домен", "Ключ трекера", "Статус", "Дата создания"
+  ]);
+  entity("heatmaps", X[2], Y[0], W, "Тепловая карта", [
+    "Код карты", "Код проекта", "Адрес страницы", "Тип карты", "Снимок страницы", "Дата создания"
+  ]);
+  entity("products", X[0], Y[1], W, "Товар", [
+    "Код товара", "Код проекта", "Название", "Цена", "Остаток",
+    "Категория", "Картинка", "Дата создания", "Дата архивации"
+  ]);
+  entity("sessions", X[1], Y[1], W, "Сессия", [
+    "Код сессии", "Код проекта", "Код пользователя", "Агент", "Тип устройства",
+    "Начало", "Окончание", "Исход", "Признак демонстрации"
+  ]);
+  entity("telemetry", X[2], Y[1], W, "Пакет телеметрии", [
+    "Код пакета", "Код сессии", "Номер пакета", "События", "Время приема"
+  ]);
+  entity("orders", X[0], Y[2], W, "Заказ", [
+    "Код заказа", "Код сессии", "Код пользователя", "Сумма", "Статус",
+    "Имя покупателя", "Телефон", "Адрес", "Дата создания"
+  ]);
+  entity("items", X[1], Y[2], W, "Строка заказа", [
+    "Код заказа", "Код товара", "Количество", "Цена"
+  ]);
+  entity("history", X[2], Y[2], W, "История статуса", [
+    "Код записи", "Код заказа", "Статус", "Код пользователя", "Дата изменения"
+  ]);
+  entity("features", X[0], Y[3], W, "Признаки сессии", [
+    "Код сессии", "Клики", "Яростные клики", "Мертвые клики", "Время простоя",
+    "Глубина прокрутки", "Длина пути курсора", "Повторы полей", "Шаг воронки", "Дата обновления"
+  ]);
+  entity("results", X[1], Y[3], W, "Результат скоринга", [
+    "Код результата", "Код сессии", "Индекс затруднений", "Вероятность отказа",
+    "Версия модели", "Статус", "Дата расчета", "Вклад признаков"
+  ]);
+  entity("jobs", X[2], Y[3], W, "Задание скоринга", [
+    "Код задания", "Код сессии", "Состояние", "Число попыток", "Время следующей попытки"
+  ]);
+  function line(pts, dash) {
+    el("polyline", {
+      points: pts.map((p) => p.join(",")).join(" "),
+      fill: "none", stroke: "#222", "stroke-width": 0.38,
+      "stroke-dasharray": dash ? "1.5 1.05" : "none"
+    });
+  }
+  function tag(x, y, text) {
+    const w = Math.max(4.2, text.length * 2.05 + 1.6);
+    el("rect", { x: x - w / 2, y: y - 2.15, width: w, height: 3.15, fill: "#fff" });
+    el("text", {
+      x, y: y + 0.7, "text-anchor": "middle", "font-size": 2.85, "font-weight": "bold", fill: "#111"
+    }, text);
+  }
+  function crow(x, y, dir) {
+    const s = 2.05;
+    const segs = {
+      l: [[x, y - s, x - s, y], [x, y, x - s, y], [x, y + s, x - s, y]],
+      r: [[x, y - s, x + s, y], [x, y, x + s, y], [x, y + s, x + s, y]],
+      t: [[x - s, y, x, y - s], [x, y, x, y - s], [x + s, y, x, y - s]],
+      b: [[x - s, y, x, y + s], [x, y, x, y + s], [x + s, y, x, y + s]]
+    };
+    for (const [x1, y1, x2, y2] of segs[dir]) {
+      el("line", { x1, y1, x2, y2, stroke: "#222", "stroke-width": 0.32 });
+    }
+  }
+  function bar(x, y, dir) {
+    const s = 2.15;
+    if (dir === "l" || dir === "r") el("line", { x1: x, y1: y - s, x2: x, y2: y + s, stroke: "#222", "stroke-width": 0.48 });
+    else el("line", { x1: x - s, y1: y, x2: x + s, y2: y, stroke: "#222", "stroke-width": 0.48 });
+  }
+  function end(x, y, dir, card) {
+    if (card === "N") crow(x, y, dir);
+    else bar(x, y, dir);
+  }
+  const u = geom.users, p = geom.projects, h = geom.heatmaps;
+  const pr = geom.products, s = geom.sessions, t = geom.telemetry;
+  const o = geom.orders, it = geom.items, hi = geom.history;
+  line([[u.r, 22], [p.x, 22]]);
+  end(u.r + 0.7, 22, "r", "1");
+  end(p.x - 0.7, 22, "l", "N");
+  tag(u.r + 5.2, 18.6, "1");
+  tag(p.x - 5.2, 18.6, "N");
+  line([[p.r, 22], [h.x, 22]]);
+  end(p.r + 0.7, 22, "r", "1");
+  end(h.x - 0.7, 22, "l", "N");
+  tag(p.r + 5, 18.6, "1");
+  tag(h.x - 5, 18.6, "N");
+  line([[p.cx, p.b], [p.cx, s.y]]);
+  end(p.cx, p.b + 0.7, "b", "1");
+  end(s.cx, s.y - 0.7, "t", "N");
+  tag(p.cx + 4.2, p.b + 5.2, "1");
+  tag(s.cx + 4.2, s.y - 3.6, "N");
+  line([[160, p.b], [160, 66.5], [pr.cx, 66.5], [pr.cx, pr.y]]);
+  end(160, p.b + 0.7, "b", "1");
+  end(pr.cx, pr.y - 0.7, "t", "N");
+  tag(156, p.b + 5, "1");
+  tag(pr.cx + 4.2, pr.y - 3.5, "N");
+  line([[40, u.b], [40, 63], [131, 63], [131, 96], [s.x, 96]], true);
+  end(40, u.b + 0.7, "b", "1");
+  end(s.x - 0.7, 96, "l", "N");
+  tag(46, 66.2, "1");
+  tag(s.x - 7.2, 93.2, "N");
+  tag(100, 63, "необяз.");
+  line([[s.r, 90], [t.x, 90]]);
+  end(s.r + 0.7, 90, "r", "1");
+  end(t.x - 0.7, 90, "l", "N");
+  tag(s.r + 5, 86.6, "1");
+  tag(t.x - 5, 86.6, "N");
+  line([[175, s.b], [175, 126], [o.cx, 126], [o.cx, o.y]]);
+  end(175, s.b + 0.7, "b", "1");
+  end(o.cx, o.y - 0.7, "t", "N");
+  tag(171, s.b + 4.6, "1");
+  tag(o.cx + 4.4, o.y - 3.5, "N");
+  line([[o.r, 148], [it.x, 148]]);
+  end(o.r + 0.7, 148, "r", "1");
+  end(it.x - 0.7, 148, "l", "N");
+  tag(o.r + 5, 144.6, "1");
+  tag(it.x - 5, 144.6, "N");
+  line([[90, o.b], [90, 186], [300, 186], [300, hi.b]]);
+  end(90, o.b + 0.7, "b", "1");
+  end(300, hi.b + 0.7, "b", "N");
+  tag(86, o.b + 4.6, "1");
+  tag(292, hi.b + 4.4, "N");
+  line([[pr.r, 102], [131, 102], [131, 140], [it.x, 140]]);
+  end(pr.r + 0.7, 102, "r", "1");
+  end(it.x - 0.7, 140, "l", "N");
+  tag(pr.r + 5.4, 98.2, "1");
+  tag(131, 136.2, "N");
+  line([[220, s.b], [220, 126], [392, 126], [392, 188], [68, 188], [68, geom.features.y]]);
+  line([[194, 188], [194, geom.results.y]]);
+  line([[320, 188], [320, geom.jobs.y]]);
+  end(220, s.b + 0.7, "b", "1");
+  end(68, geom.features.y - 0.7, "t", "1");
+  end(194, geom.results.y - 0.7, "t", "1");
+  end(320, geom.jobs.y - 0.7, "t", "1");
+  tag(216, s.b + 4.8, "1");
+  tag(74, geom.features.y - 3.4, "1");
+  tag(200, geom.results.y - 3.4, "1");
+  tag(326, geom.jobs.y - 3.4, "1");
+  line([[u.x, 42], [6, 42], [6, 156], [o.x, 156]], true);
+  end(u.x - 0.7, 42, "l", "1");
+  end(o.x - 0.7, 156, "l", "N");
+  tag(u.x - 4.6, 38.4, "1");
+  tag(o.x - 5, 152.4, "N");
+  line([[u.cx, u.y], [u.cx, 1.6], [396, 1.6], [396, 146], [hi.r, 146]], true);
+  end(u.cx, u.y - 0.7, "t", "1");
+  end(hi.r + 0.7, 146, "r", "N");
+  tag(u.cx + 6.4, 3.15, "1");
+  tag(hi.r + 6, 142.2, "N");
+  tag(348, 52, "необяз.");
+  el("text", {
+    x: 202, y: 255.2, "text-anchor": "middle", "font-size": 3.05, fill: "#111"
+  }, "Сплошная линия — обязательная связь. Пунктир — необязательная связь с пользователем.");
+  for (const id of Object.keys(geom)) nodes.push(...geom[id].draw);
+  for (const n of nodes) svg.appendChild(n);
+})();
+</script>
+</body>
+</html>

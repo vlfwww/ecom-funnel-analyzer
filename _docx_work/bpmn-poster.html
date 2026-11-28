@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<title>BPMN-модель процессов предметной области</title>
+<style>
+  @page { size: A4 landscape; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    width: 297mm;
+    height: 210mm;
+    background: #fff;
+    color: #111;
+    font-family: "Times New Roman", Times, serif;
+  }
+  .sheet {
+    width: 297mm;
+    height: 210mm;
+    padding: 8mm 10mm 6mm;
+    display: flex;
+    flex-direction: column;
+  }
+  h1 {
+    margin: 0 0 1.5mm;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 14pt;
+    font-weight: normal;
+    font-style: normal;
+    text-align: center;
+    line-height: 1.15;
+  }
+  .fig {
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fig.as { height: 72mm; }
+  .fig.to { height: 96mm; }
+  .cap {
+    margin: 0.6mm 0 2mm;
+    text-align: center;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 14pt;
+    font-weight: normal;
+    font-style: normal;
+    line-height: 1.15;
+  }
+  .cap i { font-style: italic; }
+  svg text { font-family: "Times New Roman", Times, serif; }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <h1>BPMN-модель процессов предметной области</h1>
+  <div class="fig as"><svg id="as" width="277mm" height="70mm" viewBox="0 0 277 70"></svg></div>
+  <div class="cap">Рисунок 1 – <i>AS-IS</i> модель процессов предметной области в нотации <i>BPMN</i></div>
+  <div class="fig to"><svg id="to" width="277mm" height="94mm" viewBox="0 0 277 94"></svg></div>
+  <div class="cap">Рисунок 2 – <i>TO-BE</i> модель процессов предметной области в нотации <i>BPMN</i></div>
+</div>
+<script>
+const NS = "http://www.w3.org/2000/svg";
+const INK = "#1a1a1a";
+
+function el(parent, name, attrs, text) {
+  const n = document.createElementNS(NS, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+  if (text != null) n.textContent = text;
+  parent.appendChild(n);
+  return n;
+}
+
+function defs(svg, prefix) {
+  const d = el(svg, "defs", {});
+  const seq = el(d, "marker", {
+    id: prefix + "seq", viewBox: "0 0 10 10", refX: "9", refY: "5",
+    markerWidth: "2.6", markerHeight: "2.6", orient: "auto", markerUnits: "userSpaceOnUse",
+  });
+  el(seq, "path", { d: "M0 0.6 L10 5 L0 9.4 Z", fill: INK });
+  const ms = el(d, "marker", {
+    id: prefix + "ms", viewBox: "0 0 10 10", refX: "5", refY: "5",
+    markerWidth: "2.8", markerHeight: "2.8", orient: "auto", markerUnits: "userSpaceOnUse",
+  });
+  el(ms, "circle", { cx: "5", cy: "5", r: "2.3", fill: "#fff", stroke: INK, "stroke-width": "0.55" });
+  const me = el(d, "marker", {
+    id: prefix + "me", viewBox: "0 0 10 10", refX: "8", refY: "5",
+    markerWidth: "3.2", markerHeight: "3.2", orient: "auto", markerUnits: "userSpaceOnUse",
+  });
+  el(me, "path", { d: "M1.2 1.2 L8.2 5 L1.2 8.8", fill: "#fff", stroke: INK, "stroke-width": "0.7" });
+}
+
+function pool(svg, x, y, w, h, lines) {
+  el(svg, "rect", { x, y, width: w, height: h, fill: "#fff", stroke: INK, "stroke-width": "0.45" });
+  el(svg, "line", { x1: x + 8, y1: y, x2: x + 8, y2: y + h, stroke: INK, "stroke-width": "0.45" });
+  const cx = x + 4.1;
+  const cy = y + h / 2;
+  const text = el(svg, "text", {
+    fill: INK, "font-size": "2.7", "text-anchor": "middle",
+    transform: `rotate(-90 ${cx} ${cy})`,
+  });
+  const y0 = cy - ((lines.length - 1) * 3.1) / 2;
+  lines.forEach((line, i) => {
+    el(text, "tspan", { x: cx, y: y0 + i * 3.1 }, line);
+  });
+}
+
+function start(svg, x, y) {
+  el(svg, "circle", { cx: x, cy: y, r: "3.15", fill: "#fff", stroke: INK, "stroke-width": "0.5" });
+}
+function end(svg, x, y) {
+  el(svg, "circle", { cx: x, cy: y, r: "3.15", fill: "#fff", stroke: INK, "stroke-width": "1.05" });
+}
+function task(svg, x, y, w, h, lines) {
+  el(svg, "rect", { x, y, width: w, height: h, rx: "2.2", fill: "#fff", stroke: INK, "stroke-width": "0.5" });
+  const cx = x + w / 2;
+  const cy = y + h / 2;
+  const text = el(svg, "text", { fill: INK, "font-size": "2.55", "text-anchor": "middle" });
+  const y0 = cy - ((lines.length - 1) * 3.05) / 2 + 0.85;
+  lines.forEach((line, i) => el(text, "tspan", { x: cx, y: y0 + i * 3.05 }, line));
+}
+function gate(svg, x, y, s, label) {
+  const c = s / 2;
+  el(svg, "polygon", {
+    points: `${x},${y + c} ${x + c},${y} ${x + s},${y + c} ${x + c},${y + s}`,
+    fill: "#fff", stroke: INK, "stroke-width": "0.5",
+  });
+  el(svg, "text", {
+    x: x + c, y: y + c + 0.9, fill: INK, "font-size": "2.45", "text-anchor": "middle",
+  }, label);
+}
+function arrow(svg, prefix, x1, y1, x2, y2) {
+  el(svg, "path", {
+    d: `M${x1} ${y1} L${x2} ${y2}`, fill: "none", stroke: INK, "stroke-width": "0.38",
+    "marker-end": `url(#${prefix}seq)`,
+  });
+}
+function message(svg, prefix, d) {
+  el(svg, "path", {
+    d, fill: "none", stroke: INK, "stroke-width": "0.36", "stroke-dasharray": "1.7 1.15",
+    "marker-start": `url(#${prefix}ms)`, "marker-end": `url(#${prefix}me)`,
+  });
+}
+function label(svg, x, y, lines, size = 2.35) {
+  const text = el(svg, "text", { fill: INK, "font-size": size, "text-anchor": "middle" });
+  lines.forEach((line, i) => el(text, "tspan", { x, y: y + i * (size + 0.35) }, line));
+}
+
+const as = document.getElementById("as");
+defs(as, "a");
+pool(as, 0.6, 0.5, 275.8, 33.2, ["Покупатель"]);
+pool(as, 0.6, 35.2, 275.8, 34.2, ["Аналитик"]);
+
+start(as, 18, 13.5);
+label(as, 18, 18.6, ["Заход", "в магазин"], 2.2);
+task(as, 30, 7.6, 40, 12, ["Каталог и", "карточка"]);
+task(as, 76, 7.6, 28, 12, ["Корзина"]);
+gate(as, 112, 6.6, 14, "Заказ?");
+task(as, 136, 1.7, 40, 10, ["Заказ создан"]);
+task(as, 136, 20.2, 50, 11.2, ["Уход без следа", "причины"]);
+end(as, 196, 6.7);
+end(as, 206, 25.8);
+
+arrow(as, "a", 21.2, 13.5, 30, 13.5);
+arrow(as, "a", 70, 13.5, 76, 13.5);
+arrow(as, "a", 104, 13.5, 112, 13.5);
+arrow(as, "a", 119, 6.6, 136, 6.7);
+arrow(as, "a", 119, 20.6, 136, 25.8);
+arrow(as, "a", 176, 6.7, 192.6, 6.7);
+arrow(as, "a", 186, 25.8, 202.6, 25.8);
+label(as, 127, 5.2, ["да"], 2.2);
+label(as, 124, 29.2, ["нет"], 2.2);
+
+message(as, "a", "M156 13.2 L156 16.4 L248 16.4 L248 35.2");
+label(as, 198, 15.2, ["только факт заказа"], 2.25);
+
+start(as, 18, 50.5);
+label(as, 18, 55.6, ["Падение доли", "заказов"], 2.2);
+task(as, 32, 44.4, 44, 12.2, ["Сводка заказов", "по датам"]);
+task(as, 82, 44.4, 50, 12.2, ["Нет координат,", "кликов и простоя"]);
+task(as, 138, 44.4, 54, 12.2, ["Гипотеза", "записывается вручную"]);
+end(as, 214, 50.5);
+label(as, 214, 55.6, ["Справка без", "проверки сессий"], 2.2);
+arrow(as, "a", 21.2, 50.5, 32, 50.5);
+arrow(as, "a", 76, 50.5, 82, 50.5);
+arrow(as, "a", 132, 50.5, 138, 50.5);
+arrow(as, "a", 192, 50.5, 210.6, 50.5);
+
+const to = document.getElementById("to");
+defs(to, "t");
+pool(to, 0.6, 0.4, 275.8, 29.6, ["Покупатель"]);
+pool(to, 0.6, 31.2, 275.8, 31.6, ["Программное", "средство"]);
+pool(to, 0.6, 64, 275.8, 29.6, ["Аналитик"]);
+
+start(to, 18, 14.5);
+label(to, 18, 19.4, ["Заход"], 2.2);
+task(to, 30, 8.2, 36, 12.6, ["Каталог,", "корзина"]);
+task(to, 72, 8.2, 52, 12.6, ["Шаги: корзина,", "доставка, оплата"]);
+task(to, 130, 8.2, 42, 12.6, ["Подтверждение", "или уход"]);
+end(to, 190, 14.5);
+arrow(to, "t", 21.2, 14.5, 30, 14.5);
+arrow(to, "t", 66, 14.5, 72, 14.5);
+arrow(to, "t", 124, 14.5, 130, 14.5);
+arrow(to, "t", 172, 14.5, 186.6, 14.5);
+
+message(to, "t", "M151 22.4 L151 24.6 L242 24.6 L242 31.2");
+label(to, 196, 23.4, ["события"], 2.25);
+
+start(to, 18, 46.5);
+label(to, 18, 51.4, ["Событие", "страницы"], 2.2);
+task(to, 30, 40.2, 46, 12.6, ["Трекер: клики,", "курсор, маска"]);
+task(to, 82, 40.2, 44, 12.6, ["Сервер: индекс", "и очередь"]);
+task(to, 132, 40.2, 52, 12.6, ["Микросервис:", "вероятность отказа"]);
+end(to, 206, 46.5);
+label(to, 206, 51.5, ["Статус", "сохранен"], 2.2);
+arrow(to, "t", 21.2, 46.5, 30, 46.5);
+arrow(to, "t", 76, 46.5, 82, 46.5);
+arrow(to, "t", 126, 46.5, 132, 46.5);
+arrow(to, "t", 184, 46.5, 202.6, 46.5);
+
+message(to, "t", "M212.4 46.5 L252 46.5 L252 64");
+label(to, 230, 45.2, ["метрики"], 2.25);
+
+start(to, 18, 78);
+label(to, 18, 83, ["Открыт", "кабинет"], 2.2);
+task(to, 30, 71.6, 48, 12.8, ["Список сессий", "по индексу"]);
+task(to, 84, 71.6, 56, 12.8, ["Тепловая карта и", "воспроизведение"]);
+task(to, 146, 71.6, 40, 12.8, ["Вопрос", "помощнику"]);
+end(to, 208, 78);
+label(to, 208, 83, ["Гипотеза", "по шагу"], 2.2);
+arrow(to, "t", 21.2, 78, 30, 78);
+arrow(to, "t", 78, 78, 84, 78);
+arrow(to, "t", 140, 78, 146, 78);
+arrow(to, "t", 186, 78, 204.6, 78);
+</script>
+</body>
+</html>
