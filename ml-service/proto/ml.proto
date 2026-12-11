@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package efa.ml.v1;
+
+service Predictor {
+  rpc Predict (PredictRequest) returns (PredictResponse);
+}
+
+message PredictRequest {
+  string model_version = 1;
+  map<string, double> features = 2;
+}
+
+message PredictResponse {
+  double p_abandon = 1;
+  string model_version = 2;
+  map<string, double> importances = 3;
+  bool sanitized = 4;
+}

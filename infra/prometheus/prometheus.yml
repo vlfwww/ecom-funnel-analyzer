@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: efa-server
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["server:5000"]
+  - job_name: efa-ml
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["ml-cpu:5001", "ml-gpu:5001"]

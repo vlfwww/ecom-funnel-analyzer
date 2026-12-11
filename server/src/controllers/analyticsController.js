@@ -1,3 +1,5 @@
+import { appendAnalyticsFilters } from '../domain/filters.js';
+
 export function createAnalyticsController({ pool }) {
   return {
     async summary(req, res) {
@@ -18,6 +20,10 @@ export function createAnalyticsController({ pool }) {
         params.push(to);
         where.push(`s.started_at <= $${params.length}`);
       }
+      appendAnalyticsFilters(where, params, {
+        status: req.query.status || null,
+        device: req.query.device || null,
+      });
       const w = where.join(' AND ');
 
       const kpi = await pool.query(

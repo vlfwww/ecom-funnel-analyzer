@@ -16,6 +16,7 @@ import {
   Eye,
   EyeOff,
   LayoutDashboard,
+  FileText,
   LogOut,
   Menu,
   MessageSquare,
@@ -46,6 +47,7 @@ import { CartPage } from "./features/cart/CartPage";
 import { CheckoutPage } from "./features/checkout/CheckoutPage";
 import { OrdersPage } from "./features/orders/OrdersPage";
 import { AnalyticsPage } from "./features/analytics/AnalyticsPage";
+import { ReportsPage } from "./features/analytics/ReportsPage";
 import { HeatmapPage } from "./features/analytics/HeatmapPage";
 import { AdminOrdersPage } from "./features/orders/AdminOrdersPage";
 import { AdminProductsPage } from "./features/products/AdminProductsPage";
@@ -235,6 +237,7 @@ function CabinetLayout({
         </div>
         <div className="cabinet-nav-links">
           <NavLink to="/admin-panel" end><LayoutDashboard size={16} /> Аналитика</NavLink>
+          <NavLink to="/admin-panel/reports"><FileText size={16} /> Отчёты</NavLink>
           <NavLink to="/admin-panel/heatmap"><BarChart3 size={16} /> Тепловая карта</NavLink>
           <NavLink to="/admin-panel/assistant"><MessageSquare size={16} /> ИИ-помощник</NavLink>
           {user.role === "admin" ? (
@@ -559,6 +562,7 @@ function AppRoutes() {
           }
         >
           <Route index element={<AnalyticsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="heatmap" element={<HeatmapPage />} />
           <Route path="heatmap/:sessionId" element={<HeatmapPage />} />
           <Route path="assistant" element={<AssistantPage />} />

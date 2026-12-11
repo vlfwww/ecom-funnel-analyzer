@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#e7f2ee"/>
+  <rect x="36" y="36" width="328" height="328" rx="28" fill="#c4a15a"/>
+  <path d="M150 120 h100 l-18 70 h-64 z" fill="#fff"/><rect x="192" y="190" width="16" height="90" fill="#fff"/><ellipse cx="200" cy="290" rx="50" ry="12" fill="#fff"/>
+  <text x="200" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#202722">Лампа</text>
+</svg>

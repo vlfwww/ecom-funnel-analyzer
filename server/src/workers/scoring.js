@@ -3,6 +3,9 @@ import { aggregateFeatures, frictionScore, sessionStatus, backoffMs } from '../f
 import { getFrictionWeights } from '../config/friction.js';
 import { ScoringClient } from '../services/ScoringClient.js';
 import { createPool } from '../db/pool.js';
+import { sanitizeVector, detectAnomaly } from '../domain/robustness.js';
+import { recordFollowUp } from '../application/recordFollowUp.js';
+import { desiredConcurrency } from '../domain/scale.js';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -50,12 +53,15 @@ export function createScoringWorker({
   backoff = backoffMs,
   cooldownMs = Number(process.env.CB_COOLDOWN_MS || 30000),
   timeoutMs = Number(process.env.ML_TIMEOUT_MS || 2000),
+  grpcTargets = [],
+  tlsCaPath = '',
+  tlsInsecure = false,
 }) {
   const breaker = createBreaker({
     threshold: Number(process.env.CB_THRESHOLD || 5),
     cooldownMs,
   });
-  const client = new ScoringClient({ mlUrl, serviceKey, timeoutMs });
+  const client = new ScoringClient({ mlUrl, serviceKey, timeoutMs, grpcTargets, tlsCaPath, tlsInsecure });
   const weights = getFrictionWeights();
 
   async function loadEvents(sessionId) {
@@ -97,19 +103,36 @@ export function createScoringWorker({
     );
   }
 
-  async function saveResult(sessionId, { fs, pAbandon, modelVersion, status, importances }) {
+  async function saveResult(sessionId, { fs, pAbandon, modelVersion, status, importances, mlFeatures }) {
     await pool.query(
-      `INSERT INTO scoring_results (session_id, friction_score, p_abandon, model_version, status, importances)
-       VALUES ($1,$2,$3,$4,$5,$6)
+      `INSERT INTO scoring_results (session_id, friction_score, p_abandon, model_version, status, importances, ml_features)
+       VALUES ($1,$2,$3,$4,$5,$6,$7)
        ON CONFLICT (session_id) DO UPDATE SET
          friction_score = EXCLUDED.friction_score,
          p_abandon = EXCLUDED.p_abandon,
          model_version = EXCLUDED.model_version,
          status = EXCLUDED.status,
          importances = EXCLUDED.importances,
+         ml_features = COALESCE(EXCLUDED.ml_features, scoring_results.ml_features),
          scored_at = NOW()`,
-      [sessionId, fs, pAbandon, modelVersion, status, importances ? JSON.stringify(importances) : null],
+      [
+        sessionId,
+        fs,
+        pAbandon,
+        modelVersion,
+        status,
+        importances ? JSON.stringify(importances) : null,
+        mlFeatures ? JSON.stringify(mlFeatures) : null,
+      ],
     );
+  }
+
+  async function afterScore(sessionId, payload) {
+    try {
+      await recordFollowUp(pool, { sessionId, ...payload });
+    } catch (err) {
+      console.error('follow-up', err.message);
+    }
   }
 
   async function processJob(job) {
@@ -119,12 +142,18 @@ export function createScoringWorker({
     const features = { ...base, ...extra };
     await saveFeatures(job.session_id, features);
     const fs = frictionScore(features, weights);
+    const rawVector = buildMlFeatures(features, durationMs);
+    const anomaly = detectAnomaly(rawVector);
+    const clean = sanitizeVector(rawVector);
+    const vector = clean.ok ? clean.features : rawVector;
 
     if (!breaker.allow()) {
       const st = sessionStatus({ fs, pAbandon: null }) === 'critical' ? 'critical' : 'fallback';
       await saveResult(job.session_id, {
         fs, pAbandon: null, modelVersion: null, status: st === 'critical' ? 'critical' : 'fallback',
+        mlFeatures: vector,
       });
+      await afterScore(job.session_id, { status: st, pAbandon: null, anomaly });
       // Keep job for later reprocess when breaker closes — mark failed with next attempt
       await pool.query(
         `UPDATE scoring_jobs SET state = 'failed', attempts = attempts + 1,
@@ -136,8 +165,7 @@ export function createScoringWorker({
     }
 
     try {
-      const mlFeatures = buildMlFeatures(features, durationMs);
-      const pred = await client.predict(mlFeatures);
+      const pred = await client.predict(vector);
       breaker.success();
       let status = 'scored';
       const ui = sessionStatus({ fs, pAbandon: pred.p_abandon });
@@ -148,7 +176,9 @@ export function createScoringWorker({
         modelVersion: pred.model_version,
         status,
         importances: pred.importances,
+        mlFeatures: vector,
       });
+      await afterScore(job.session_id, { status, pAbandon: pred.p_abandon, anomaly });
       await pool.query(
         `UPDATE scoring_jobs SET state = 'done' WHERE id = $1`,
         [job.id],
@@ -160,7 +190,9 @@ export function createScoringWorker({
         const st = sessionStatus({ fs, pAbandon: null }) === 'critical' ? 'critical' : 'fallback';
         await saveResult(job.session_id, {
           fs, pAbandon: null, modelVersion: null, status: st === 'critical' ? 'critical' : 'fallback',
+          mlFeatures: vector,
         });
+        await afterScore(job.session_id, { status: st, pAbandon: null, anomaly });
         await pool.query(
           `UPDATE scoring_jobs SET state = 'failed', attempts = $2 WHERE id = $1`,
           [job.id, attempts],
@@ -228,19 +260,50 @@ export function createScoringWorker({
   return { runOnce, reprocessFallback, breaker };
 }
 
+async function publishScale(pool, payload) {
+  try {
+    await pool.query(
+      `INSERT INTO runtime_stats (id, payload, updated_at) VALUES ('scoring-worker', $1::jsonb, NOW())
+       ON CONFLICT (id) DO UPDATE SET payload = EXCLUDED.payload, updated_at = NOW()`,
+      [JSON.stringify(payload)],
+    );
+  } catch (err) {
+    console.error('runtime_stats', err.message);
+  }
+}
+
 async function main() {
   const pool = createPool();
   const worker = createScoringWorker({
     pool,
     mlUrl: process.env.ML_SERVICE_URL || 'http://127.0.0.1:5001',
     serviceKey: process.env.ML_SERVICE_KEY || 'dev-ml-service-key-change-me',
+    grpcTargets: (process.env.ML_GRPC_TARGETS || '').split(',').map((s) => s.trim()).filter(Boolean),
+    tlsCaPath: process.env.ML_TLS_CA || '',
+    tlsInsecure: process.env.ML_TLS_INSECURE === '1',
   });
+  const max = Number(process.env.WORKER_MAX || 4);
+  let inflight = 0;
   console.log('Scoring worker started');
-  // eslint-disable-next-line no-constant-condition
   while (true) {
     try {
-      const sid = await worker.runOnce();
-      if (!sid) await new Promise((r) => setTimeout(r, 1000));
+      const { rows } = await pool.query(
+        `SELECT count(*)::int AS n FROM scoring_jobs
+         WHERE state IN ('pending', 'failed') AND next_attempt_at <= NOW()`,
+      );
+      const pending = rows[0]?.n || 0;
+      const concurrency = desiredConcurrency(pending, { max });
+      await publishScale(pool, { pending, concurrency, inflight, max });
+      if (inflight < concurrency) {
+        const slots = concurrency - inflight;
+        for (let i = 0; i < slots; i += 1) {
+          inflight += 1;
+          worker.runOnce()
+            .catch((err) => console.error('worker error', err.message))
+            .finally(() => { inflight -= 1; });
+        }
+      }
+      await new Promise((r) => setTimeout(r, pending ? 200 : 1000));
     } catch (err) {
       console.error('worker error', err.message);
       await new Promise((r) => setTimeout(r, 2000));

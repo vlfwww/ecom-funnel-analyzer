@@ -12,6 +12,8 @@ import { createSessionController } from './controllers/sessionController.js';
 import { createAnalyticsController } from './controllers/analyticsController.js';
 import { createUserController } from './controllers/userController.js';
 import { createAssistantController } from './controllers/assistantController.js';
+import { createReportController } from './controllers/reportController.js';
+import { createQualityController } from './controllers/qualityController.js';
 
 /**
  * Фабрика приложения для тестов и продакшена.
@@ -62,6 +64,8 @@ export function createApp({ pool, corsOrigins } = {}) {
   const analytics = createAnalyticsController({ pool });
   const users = createUserController({ pool });
   const assistant = createAssistantController({ pool });
+  const reports = createReportController({ pool });
+  const quality = createQualityController({ pool });
 
   const loginLimiter = rateLimit({
     windowMs: 60_000,
@@ -83,6 +87,7 @@ export function createApp({ pool, corsOrigins } = {}) {
   });
 
   app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+  app.get('/metrics', (req, res, next) => quality.metrics(req, res).catch(next));
 
   // Отдача собранного трекера (для data-key встраивания с любого origin магазина)
   app.get('/tracker.js', async (_req, res) => {
@@ -129,6 +134,16 @@ export function createApp({ pool, corsOrigins } = {}) {
   app.get('/api/sessions/:id/events', requireAuth, requireCabinet, (req, res, next) => sessions.events(req, res).catch(next));
 
   app.get('/api/analytics/summary', requireAuth, requireCabinet, (req, res, next) => analytics.summary(req, res).catch(next));
+  app.get('/api/analytics/economics', requireAuth, requireCabinet, (req, res, next) => quality.economics(req, res).catch(next));
+  app.get('/api/analytics/research', requireAuth, requireCabinet, (req, res, next) => quality.research(req, res).catch(next));
+  app.get('/api/ops/status', requireAuth, requireCabinet, (req, res, next) => quality.status(req, res).catch(next));
+  app.get('/api/alerts', requireAuth, requireCabinet, (req, res, next) => quality.alerts(req, res).catch(next));
+  app.post('/api/sessions/:id/feedback', requireAuth, requireCabinet, (req, res, next) => quality.feedback(req, res).catch(next));
+  app.post('/api/scoring/reprocess', requireAuth, requireCabinet, (req, res, next) => quality.reprocess(req, res).catch(next));
+  app.get('/api/reports/templates', requireAuth, requireCabinet, (req, res, next) => reports.templates(req, res).catch(next));
+  app.get('/api/reports', requireAuth, requireCabinet, (req, res, next) => reports.list(req, res).catch(next));
+  app.post('/api/reports', requireAuth, requireCabinet, (req, res, next) => reports.create(req, res).catch(next));
+  app.get('/api/reports/:id/pdf', requireAuth, requireCabinet, (req, res, next) => quality.pdf(req, res).catch(next));
   app.post('/api/assistant', requireAuth, requireCabinet, (req, res, next) => assistant.chat(req, res).catch(next));
 
   app.get('/api/users', requireAuth, requireAdmin, (req, res, next) => users.list(req, res).catch(next));

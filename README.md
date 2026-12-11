@@ -37,13 +37,13 @@ Copy-Item .env.example .env
 docker compose up --build -d
 ```
 
-Магазин: http://localhost:8090
+Магазин: http://localhost:8090 (и https://localhost:8443). Скоринг идёт через балансировщик `ml-service` на узлы `ml-cpu` и `ml-gpu`. Метрики Prometheus: http://127.0.0.1:9090.
 
 Демо-пользователи (пароль `Password123!`): `client@demo.local`, `analyst@demo.local`, `admin@demo.local`.
 
-Первая сборка образов занимает несколько минут. Обучение модели идет в контейнере `ml-service` уже после возврата команды; демонстрационные сессии при этом уже содержат вероятность отказа. Состояние: `docker compose ps`. Журналы: `docker compose logs -f ml-service`. Остановка без удаления данных: `docker compose stop`.
+Первая сборка образов занимает несколько минут. Обучение модели идет в контейнере `ml-cpu`; `ml-gpu` подхватывает те же файлы модели. Демонстрационные сессии при этом уже содержат вероятность отказа. Состояние: `docker compose ps`. Журналы: `docker compose logs -f ml-cpu`. Остановка без удаления данных: `docker compose stop`.
 
-Состав: `postgres`, `server` (миграции и начальное наполнение при старте), `worker`, `ml-service`, `ai-service`, `client` (nginx на порту 8090). Порты сервера, модели и помощника на хост не публикуются.
+Состав: `postgres`, `server` (миграции и начальное наполнение при старте), `worker`, `ml-cpu`, `ml-gpu`, балансировщик `ml-service`, `ai-service`, `client` (nginx на портах 8090 и 8443), `prometheus`. Порты сервера, модели и помощника на хост не публикуются.
 
 Тестовая база для интеграционных тестов на компьютере:
 

@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import { apiFetch } from "../../shared/api";
+import { toast } from "sonner";
 import { Button, EmptyState, SidePanel, Skeleton, StatusBadge, Tooltip } from "../../shared/ui";
 
 type SessionRow = {
@@ -35,6 +36,13 @@ type SessionRow = {
 
 type DynamicsPoint = { day: string; sessions: number; avg_friction: number };
 type Distribution = { fallback: number; critical: number; problem: number; normal: number };
+type AlertRow = {
+  id: number;
+  session_id: string;
+  kind: string;
+  message: string;
+  p_abandon: number | null;
+};
 
 const FEATURE_LABELS: Record<string, string> = {
   clicks_per_min: "Клики / мин",
@@ -172,7 +180,15 @@ function DynamicsChart({ points }: { points: DynamicsPoint[] }) {
   );
 }
 
-function DistributionBars({ dist }: { dist: Distribution }) {
+function DistributionBars({
+  dist,
+  active,
+  onPick,
+}: {
+  dist: Distribution;
+  active: string;
+  onPick: (key: string) => void;
+}) {
   const total = Math.max(1, dist.normal + dist.problem + dist.critical + dist.fallback);
   const items = [
     { key: "normal", label: "Норма", n: dist.normal, cls: "is-ok" },
@@ -195,10 +211,16 @@ function DistributionBars({ dist }: { dist: Distribution }) {
       <ul className="ax-dist-list">
         {items.map((it) => (
           <li key={it.key}>
-            <span className={`ax-dot ${it.cls}`} />
-            <span className="ax-dist-label">{it.label}</span>
-            <strong className="tabular">{it.n}</strong>
-            <span className="muted tabular">{Math.round((it.n / total) * 100)}%</span>
+            <button
+              type="button"
+              className={`ax-dist-btn${active === it.key ? " is-active" : ""}`}
+              onClick={() => onPick(active === it.key ? "" : it.key)}
+            >
+              <span className={`ax-dot ${it.cls}`} />
+              <span className="ax-dist-label">{it.label}</span>
+              <strong className="tabular">{it.n}</strong>
+              <span className="muted tabular">{Math.round((it.n / total) * 100)}%</span>
+            </button>
           </li>
         ))}
       </ul>
@@ -250,6 +272,12 @@ export function AnalyticsPage() {
   const [qDraft, setQDraft] = useState("");
   const [selected, setSelected] = useState<SessionRow | null>(null);
   const [detail, setDetail] = useState<Record<string, unknown> | null>(null);
+  const [statusFilter, setStatusFilter] = useState("");
+  const [device, setDevice] = useState("");
+  const [tick, setTick] = useState(0);
+  const [economics, setEconomics] = useState<Record<string, number | string> | null>(null);
+  const [alerts, setAlerts] = useState<AlertRow[]>([]);
+  const [busy, setBusy] = useState("");
 
   useEffect(() => {
     (async () => {
@@ -266,13 +294,22 @@ export function AnalyticsPage() {
   }, [qDraft]);
 
   useEffect(() => {
+    const id = window.setInterval(() => setTick((n) => n + 1), 8000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  useEffect(() => {
     if (!projectId) return;
     const ac = new AbortController();
+    const silent = tick > 0;
     (async () => {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError("");
       try {
-        const summary = await apiFetch(`/api/analytics/summary?project_id=${projectId}`, {
+        const summaryParams = new URLSearchParams({ project_id: String(projectId) });
+        if (statusFilter) summaryParams.set("status", statusFilter);
+        if (device) summaryParams.set("device", device);
+        const summary = await apiFetch(`/api/analytics/summary?${summaryParams}`, {
           signal: ac.signal,
         });
         if (!summary.ok) throw new Error("Не удалось загрузить сводку");
@@ -292,6 +329,8 @@ export function AnalyticsPage() {
           limit: "30",
         });
         if (q) params.set("q", q);
+        if (statusFilter) params.set("status", statusFilter);
+        if (device) params.set("device", device);
         const sess = await apiFetch(`/api/projects/${projectId}/sessions?${params}`, {
           signal: ac.signal,
         });
@@ -300,6 +339,16 @@ export function AnalyticsPage() {
         if (ac.signal.aborted) return;
         setRows(data.items);
         setTotal(Number(data.total) || data.items.length);
+        const econRes = await apiFetch(`/api/analytics/economics?project_id=${projectId}`, { signal: ac.signal });
+        if (econRes.ok) {
+          const econBody = await econRes.json();
+          setEconomics(econBody.economics);
+        }
+        const alertRes = await apiFetch("/api/alerts", { signal: ac.signal });
+        if (alertRes.ok) {
+          const alertBody = await alertRes.json();
+          setAlerts(alertBody.alerts || []);
+        }
       } catch (e) {
         if (ac.signal.aborted || (e instanceof DOMException && e.name === "AbortError")) return;
         setError(e instanceof Error ? e.message : "Ошибка");
@@ -308,7 +357,18 @@ export function AnalyticsPage() {
       }
     })();
     return () => ac.abort();
-  }, [projectId, minFs, q]);
+  }, [projectId, minFs, q, statusFilter, device, tick]);
+
+  async function openAlert(alert: AlertRow) {
+    const res = await apiFetch(`/api/sessions/${alert.session_id}`);
+    if (!res.ok) {
+      toast.error("Сессия не найдена");
+      return;
+    }
+    const data = await res.json();
+    setSelected(data.session as SessionRow);
+    setDetail(data.session);
+  }
 
   async function openSession(row: SessionRow) {
     setSelected(row);
@@ -317,6 +377,48 @@ export function AnalyticsPage() {
     if (res.ok) {
       const data = await res.json();
       setDetail(data.session);
+    }
+  }
+
+  async function sendFeedback(label: 0 | 1) {
+    if (!selected) return;
+    setBusy("feedback");
+    try {
+      const res = await apiFetch(`/api/sessions/${selected.id}/feedback`, {
+        method: "POST",
+        body: JSON.stringify({ label }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error("Не удалось сохранить фидбек");
+      const trained = data.training?.trained;
+      const rolled = data.training?.rolled_back;
+      const labels = Number(data.labels || 0);
+      toast.success(
+        trained
+          ? `Модель дообучена. AUC ${data.training.baseline_auc} → ${data.training.candidate_auc}`
+          : rolled
+            ? `Новая версия хуже текущей (AUC ${data.training.candidate_auc} против ${data.training.baseline_auc}) и не включена`
+            : `Метка сохранена. Для дообучения нужно 8 разных сессий, сейчас ${labels}`,
+      );
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusy("");
+    }
+  }
+
+  async function reprocess() {
+    setBusy("reprocess");
+    try {
+      const res = await apiFetch("/api/scoring/reprocess", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) throw new Error("Не удалось пересчитать");
+      toast.success(`Повторно обработано сессий: ${data.reprocessed ?? 0}`);
+      setTick((n) => n + 1);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Ошибка");
+    } finally {
+      setBusy("");
     }
   }
 
@@ -344,7 +446,7 @@ export function AnalyticsPage() {
             <Tooltip tip="Индекс затруднений (Friction Score): взвешенная оценка повторных кликов, кликов без отклика и бездействия, 0–100.">
               <strong>средний индекс затруднений</strong>
             </Tooltip>
-            . Сессии ранжируются по риску отказа.
+            . Сессии ранжируются по риску отказа. Сводка обновляется каждые 8 секунд.
           </p>
         </div>
         <div className="ax-hero-aside">
@@ -441,12 +543,48 @@ export function AnalyticsPage() {
                 </div>
               </div>
               {distribution ? (
-                <DistributionBars dist={distribution} />
+                <DistributionBars dist={distribution} active={statusFilter} onPick={setStatusFilter} />
               ) : (
                 <div className="ax-chart-empty muted">Нет данных</div>
               )}
             </div>
           </section>
+
+          {economics ? (
+            <section className="ax-card ax-econ">
+              <div className="ax-card-head">
+                <div>
+                  <h2>Экономический эффект</h2>
+                  <p className="muted">{String(economics.assumption || "")}</p>
+                </div>
+              </div>
+              <div className="ax-econ-grid">
+                <div><span className="muted">Выручка</span><strong className="tabular">{Number(economics.revenue || 0).toLocaleString("ru-RU")} Br</strong></div>
+                <div><span className="muted">Средний чек</span><strong className="tabular">{Number(economics.average_order || 0).toLocaleString("ru-RU")} Br</strong></div>
+                <div><span className="muted">Конверсия</span><strong className="tabular">{Math.round(Number(economics.conversion || 0) * 1000) / 10}%</strong></div>
+                <div><span className="muted">Оценка прироста</span><strong className="tabular">{Number(economics.extra_revenue || 0).toLocaleString("ru-RU")} Br</strong></div>
+              </div>
+            </section>
+          ) : null}
+
+          {alerts.length ? (
+            <section className="ax-card">
+              <div className="ax-card-head"><h2>Автоматические действия</h2></div>
+              <ul className="ax-alerts">
+                {alerts.map((a) => (
+                  <li key={a.id}>
+                    <button type="button" className="ax-alert" onClick={() => openAlert(a)}>
+                      <code>{a.session_id.slice(0, 8)}</code>
+                      <span>{a.message}</span>
+                      {a.p_abandon != null ? (
+                        <strong className="tabular">{Math.round(a.p_abandon * 100)}%</strong>
+                      ) : null}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          ) : null}
 
           <section className="ax-toolbar">
             <label className="ax-search">
@@ -458,6 +596,25 @@ export function AnalyticsPage() {
                 aria-label="Поиск по ID сессии"
               />
             </label>
+            <div className="ax-presets" role="group" aria-label="Устройство">
+              {[
+                { value: "", label: "Все устройства" },
+                { value: "desktop", label: "Десктоп" },
+                { value: "mobile", label: "Телефон" },
+              ].map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  className={`ax-chip${device === p.value ? " is-active" : ""}`}
+                  onClick={() => setDevice(p.value)}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            <Button type="button" onClick={reprocess} disabled={busy === "reprocess"}>
+              {busy === "reprocess" ? "Считаю…" : "Пакетный пересчёт"}
+            </Button>
             <div className="ax-presets" role="group" aria-label="Минимальный индекс">
               {MIN_FS_PRESETS.map((p) => (
                 <button
@@ -610,6 +767,16 @@ export function AnalyticsPage() {
                   : null
               }
             />
+
+            <h3>Фидбек для дообучения</h3>
+            <div className="ax-detail-actions">
+              <Button type="button" onClick={() => sendFeedback(1)} disabled={busy === "feedback"}>
+                Отказ подтверждён
+              </Button>
+              <Button type="button" onClick={() => sendFeedback(0)} disabled={busy === "feedback"}>
+                Заказ состоялся
+              </Button>
+            </div>
 
             <div className="ax-detail-actions">
               <Link to={`/admin-panel/heatmap/${selected.id}`}>

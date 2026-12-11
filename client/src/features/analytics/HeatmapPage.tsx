@@ -18,6 +18,14 @@ type Mode = "heat" | "clicks" | "shot";
 
 const DEFAULT_PAGE: PageMeta = { docW: 1440, docH: 2000 };
 const PAGE_PRESETS = ["/", "/catalog", "/cart", "/checkout", "/orders", "/profile"];
+const PAGE_SHOTS = {
+  "/": "/heatmaps/real/home.png",
+  "/catalog": "/heatmaps/real/catalog.png",
+  "/cart": "/heatmaps/real/cart.png",
+  "/checkout": "/heatmaps/real/checkout.png",
+  "/orders": "/heatmaps/real/orders.png",
+  "/profile": "/heatmaps/real/profile.png",
+};
 const CANVAS_W = 1200;
 const CANVAS_H = 675;
 
@@ -192,7 +200,7 @@ export function HeatmapPage() {
       const data = await res.json();
       setPoints(data.points || []);
       setEmpty(Boolean(data.empty));
-      setScreenshot(data.screenshot || null);
+      setScreenshot(data.screenshot || PAGE_SHOTS[pageUrl as keyof typeof PAGE_SHOTS] || null);
       const page = data.page || {};
       setPageMeta({
         docW: Number(page.docW) || DEFAULT_PAGE.docW,

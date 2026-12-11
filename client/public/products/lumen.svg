@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+  <rect width="400" height="400" fill="#e7f2ee"/>
+  <rect x="36" y="36" width="328" height="328" rx="28" fill="#3d5a4c"/>
+  <rect x="80" y="120" width="240" height="150" rx="12" fill="#123"/><rect x="96" y="136" width="208" height="118" rx="6" fill="#d7efe8"/><rect x="170" y="278" width="60" height="14" rx="4" fill="#fff"/><rect x="140" y="292" width="120" height="10" rx="4" fill="#fff"/>
+  <text x="200" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" fill="#202722">Монитор</text>
+</svg>

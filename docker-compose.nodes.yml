@@ -1,0 +1,18 @@
+# Размещение ИИ-узлов на разных машинах Swarm.
+# Метки: docker node update --label-add efa.device=cpu <cpu-node>
+#        docker node update --label-add efa.device=gpu <gpu-node>
+# Запуск: docker stack deploy -c docker-compose.yml -c docker-compose.nodes.yml efa
+services:
+  ml-cpu:
+    deploy:
+      placement:
+        constraints:
+          - node.labels.efa.device == cpu
+  ml-gpu:
+    deploy:
+      placement:
+        constraints:
+          - node.labels.efa.device == gpu
+  worker:
+    deploy:
+      replicas: 2

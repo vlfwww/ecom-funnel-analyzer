@@ -99,6 +99,16 @@ async function main() {
     path.join(dataDir, 'holdout.json'),
     JSON.stringify({ X: test.X, y: test.y }),
   );
+  await fs.writeFile(
+    path.join(outDir, 'data-manifest.json'),
+    JSON.stringify({
+      version: VERSION,
+      source: 'synthetic',
+      seed: 42,
+      rows: 4000,
+      split: { train: train.X.length, val: val.X.length, test: test.X.length },
+    }, null, 2),
+  );
 
   tr.x.dispose();
   tr.y.dispose();

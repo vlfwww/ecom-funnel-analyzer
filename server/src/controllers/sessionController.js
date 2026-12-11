@@ -1,4 +1,5 @@
 import { normalize } from '../heatmap.js';
+import { appendAnalyticsFilters } from '../domain/filters.js';
 
 const STATUS_LABEL = {
   normal: 'Норма',
@@ -43,6 +44,10 @@ export function createSessionController({ pool }) {
         params.push(minFs);
         where.push(`COALESCE(sr.friction_score, 0) >= $${params.length}`);
       }
+      appendAnalyticsFilters(where, params, {
+        status: req.query.status || null,
+        device: req.query.device || null,
+      });
       if (q) {
         // В таблице показывается короткий префикс (8 hex) — ищем по нему,
         // а при длинном запросе (вставка полного UUID) — по всему id без дефисов.
@@ -147,7 +152,6 @@ export function createSessionController({ pool }) {
          JOIN sessions s ON s.id = tb.session_id
          CROSS JOIN LATERAL jsonb_array_elements(tb.payload->'events') AS e
          WHERE s.project_id = $1
-           AND s.is_demo IS NOT TRUE
            AND COALESCE(tb.payload->'page'->>'url', '/') = $2
            AND (e->>'type') IN ('click', 'rage_click', 'dead_click')
            AND e->>'x' IS NOT NULL
@@ -155,8 +159,21 @@ export function createSessionController({ pool }) {
          LIMIT 5000`,
         [projectId, pageUrl],
       );
+      const shot = await pool.query(
+        `SELECT screenshot_path FROM heatmaps
+         WHERE project_id = $1 AND page_url = $2
+         ORDER BY created_at DESC LIMIT 1`,
+        [projectId, pageUrl],
+      );
+      const screenshot = shot.rows[0]?.screenshot_path || null;
       if (!rows.length) {
-        return res.json({ points: [], empty: true, message: 'нет данных' });
+        return res.json({
+          points: [],
+          empty: true,
+          screenshot,
+          page: { docW: 1440, docH: 900, url: pageUrl },
+          message: 'нет данных',
+        });
       }
       const samples = rows.map((r) => {
         const page = r.page || {};
@@ -204,16 +221,10 @@ export function createSessionController({ pool }) {
       const doc = dominant.page || {};
       const docW = dominant.docW;
       const docH = dominant.docH;
-      const shot = await pool.query(
-        `SELECT screenshot_path FROM heatmaps
-         WHERE project_id = $1 AND page_url = $2
-         ORDER BY created_at DESC LIMIT 1`,
-        [projectId, pageUrl],
-      );
       return res.json({
         points,
         empty: false,
-        screenshot: shot.rows[0]?.screenshot_path || null,
+        screenshot,
         page: { ...doc, docW, docH, url: pageUrl },
       });
     },

@@ -1,5 +1,9 @@
 FROM node:24-bookworm-slim
 
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends fonts-dejavu-core \
+  && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /repo
 COPY package.json ./
 COPY server/package.json server/package-lock.json ./server/

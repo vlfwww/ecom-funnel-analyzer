@@ -6,6 +6,7 @@ const imageUrlSchema = z
   .refine(
     (v) =>
       v === '' ||
+      v.startsWith('/') ||
       v.startsWith('data:image/jpeg;base64,') ||
       v.startsWith('data:image/png;base64,') ||
       v.startsWith('data:image/webp;base64,') ||
